@@ -10,7 +10,7 @@ export const MODULE_ID = "sephrals-token-tooltips";
 export const TEMPLATES = `modules/${MODULE_ID}/templates`;
 
 /** The Foundry and system versions the module was verified against (see the self-test). */
-export const TESTED_VERSIONS = {core: "14.371", dnd5e: "6.1.2", pf2e: "8.7.2", swade: "6.0.4", crucible: "0.11.3",
+export const TESTED_VERSIONS = {core: "14.371", dnd5e: "6.1.2", pf2e: "8.7.2", swade: "6.0.4", crucible: "0.12.0",
   daggerheart: "2.13.4", CoC7: "9.2", shadowdark: "4.1.1", projectfu: "5.0.0-rc.3", "shadowrun6-eden": "4.0.11",
   dolmenwood: "2.3.0", rqg: "6.1.1"};
 
