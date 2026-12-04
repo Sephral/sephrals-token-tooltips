@@ -10,8 +10,9 @@ import {currentFields, registeredFields} from "./registry.mjs";
 import {fieldsFor} from "./fields.mjs";
 import {buildExport, parseImport, planImport} from "./transfer.mjs";
 import {presetFor} from "./presets.mjs";
-import {STATES, actorData, floaterCases, importFile, viewerFor} from "./sample-data.mjs";
-import {blockedForm, closeSample, markSample, openSampleDialog, openSampleHtml, sampleActions, sampleCast, sampleId} from "./samples.mjs";
+import {ENV} from "./reader.mjs";
+import {STATES, actorData, floaterCases, importFile, sampleHitChance, viewerFor} from "./sample-data.mjs";
+import {blockedForm, closeSample, markSample, openSampleDialog, openSampleHtml, sampleActions, sampleCast, sampleId, sampleText} from "./samples.mjs";
 
 const MODULE_ID = "sephrals-token-tooltips";
 
@@ -25,7 +26,10 @@ const LOOKING = ["moveUp", "moveDown", "removeField", "addField", "resetFields",
 
 /** A condition of the game as an effect of an actor, with the name and picture the game gives it. */
 function statusEffect(id) {
-  const status = CONFIG.statusEffects?.find(s => s.id === id);
+  // A list in most systems, a keyed object or a collection in Pathfinder 2e
+  const all = CONFIG.statusEffects;
+  const list = Array.isArray(all) ? all : (typeof all?.values === "function" ? [...all.values()] : Object.values(all ?? {}));
+  const status = list.find(s => s?.id === id);
   if ( !status ) return null;
   return {name: game.i18n.localize(status.name ?? status.label ?? id), img: status.img ?? status.icon, statuses: [id]};
 }
@@ -66,9 +70,9 @@ export function sampleTokens() {
 /* -------------------------------------------- */
 
 /** The tooltip of a sample token for a viewer, as the markup of the module gives it, or an empty note. */
-function tooltipElement(token, role, fields) {
+function tooltipElement(token, role, fields, env = null) {
   const viewer = viewerFor(token.member, role);
-  const data = tooltipData(token, {fields, viewer, preview: true});
+  const data = tooltipData(token, {fields, viewer, preview: true, env});
   const element = document.createElement("div");
   element.className = "stt-tooltip";
   element.dataset.sttTheme = setting("theme");
@@ -86,9 +90,16 @@ function tooltipElement(token, role, fields) {
  * @param {boolean} [options.indicator] The note of the toggled key
  * @returns {HTMLElement}
  */
-function tooltipsBody(role, {compact = false, note = "", indicator = false} = {}) {
+function tooltipsBody(role, {compact = false, note = "", indicator = false, hitChance = false} = {}) {
   const tokens = sampleTokens();
-  const fields = currentFields();
+  let fields = currentFields();
+  let env = null;
+  if ( hitChance ) {
+    // The field is off in a fresh world: the sample switches it on, and Ari attacks with his longsword
+    fields = fields.map(f => (f.id === "hitChance" ? {...f, config: {...f.config, enabled: true}} : f));
+    const weapon = sampleText("longsword");
+    env = {...ENV, hitChanceTo: doc => sampleHitChance(String(doc.id).replace(/^sample-/, ""), game.system.id, weapon)};
+  }
   const root = document.createElement("div");
   root.className = "stt-sample-tooltips";
   if ( indicator ) {
@@ -110,7 +121,7 @@ function tooltipsBody(role, {compact = false, note = "", indicator = false} = {}
     grid.className = "stt-sample-grid";
     for ( const token of tokens.values() ) {
       if ( token.member.side !== side ) continue;
-      const element = tooltipElement(token, role, fields);
+      const element = tooltipElement(token, role, fields, env);
       if ( compact ) element.classList.add("stt-compact");
       grid.append(element);
     }
@@ -212,6 +223,8 @@ export function sampleWindows() {
   return [
     html("gm", L("Gm"), tips, () => tooltipsBody("gm", {note: L("GmNote")}), 900),
     html("player", L("Player"), tips, () => tooltipsBody("player", {note: L("PlayerNote")}), 900),
+    html("hitchance-gm", L("HitChanceGm"), tips, () => tooltipsBody("gm", {hitChance: true, note: L("HitChanceNote")}), 900),
+    html("hitchance-player", L("HitChancePlayer"), tips, () => tooltipsBody("player", {hitChance: true, note: L("HitChancePlayerNote")}), 900),
     html("all", L("All"), tips, () => tooltipsBody("gm", {compact: true, indicator: true}), 900),
     html("floaters", L("Floaters"), tips, floatersBody, 460),
     {id: "fields", label: L("Fields"), group: fields, open: () => openFieldWindow("fields")},

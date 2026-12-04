@@ -25,7 +25,7 @@ let pressed = false;
 
 /** Counted once per session (usage statistics). */
 const counted = {shown: false, showAllHeld: false, showAllToggled: false, turnTooltips: false, distance: false,
-  tracker: false};
+  tracker: false, hitChance: false};
 
 /** The fields that read from the user's own token: their tooltips follow the selection and the moves of that token. */
 let originUsed = false;
@@ -165,6 +165,10 @@ function fill(element, token, fields, {place=true, anchor=null}={}) {
   if ( !counted.distance && data.rows.some(row => DISTANCE_FIELDS.includes(row.id)) ) {
     counted.distance = true;
     countFeature(MODULE_ID, "distanceShown");
+  }
+  if ( !counted.hitChance && data.rows.some(row => row.id === "hitChance") ) {
+    counted.hitChance = true;
+    countFeature(MODULE_ID, "hitChanceShown");
   }
   element.dataset.sttTheme = setting("theme");
   element.dataset.size = setting("size");
@@ -428,6 +432,18 @@ export function concerns(actor, tokenId) {
     const token = tokenOf(id);
     return token && ((token.actor === actor) || (token.actor?.id === actor.id));
   });
+}
+
+/**
+ * Whether an actor is the one the tooltips on the screen read from (the controlled token or the user's character):
+ * its weapons and bonuses decide the hit chance.
+ * @param {Actor|null} actor
+ * @returns {boolean}
+ */
+export function concernsOrigin(actor) {
+  if ( !followsOrigin() || !actor ) return false;
+  if ( game.user.character?.id === actor.id ) return true;
+  return !!canvas?.ready && canvas.tokens.controlled.some(token => token.actor?.id === actor.id);
 }
 
 /**

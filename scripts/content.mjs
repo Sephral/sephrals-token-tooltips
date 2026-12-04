@@ -51,9 +51,10 @@ export function thingToken(doc) {
  * @param {object[]} options.fields      The field list (configured)
  * @param {object} [options.viewer]      Another viewer (preview)
  * @param {boolean} [options.preview]    Skip the canvas visibility (preview of any token)
+ * @param {object} [options.env]         Other helpers for the readers (sample windows)
  * @returns {{name: string|null, rows: object[], errors: string[]}|null}
  */
-export function tooltipData(token, {fields, viewer, preview=false}) {
+export function tooltipData(token, {fields, viewer, preview=false, env=null}) {
   const doc = token?.document;
   if ( !doc ) return null;
   viewer ??= viewerOf(doc);
@@ -67,7 +68,7 @@ export function tooltipData(token, {fields, viewer, preview=false}) {
       isGM: viewer.isGM}, CONST.TOKEN_DISPLAY_MODES);
     if ( allowed ) name = doc.name;
   }
-  const {rows, errors} = doc.actor ? buildRows(active, {viewer, read: field => readField(field, doc, {preview}), t, labelOf: fieldLabel})
+  const {rows, errors} = doc.actor ? buildRows(active, {viewer, read: field => readField(field, doc, {preview, env}), t, labelOf: fieldLabel})
     : {rows: [], errors: []};
   if ( !name && !rows.length ) return null;
   return {name, rows, errors};

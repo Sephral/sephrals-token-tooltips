@@ -7,6 +7,7 @@ import {MODULE_ID, TESTED_VERSIONS, esc, fieldLabel, setting, t} from "./config.
 import {thingToken, tooltipData, tooltipMarkup} from "./content.mjs";
 import {activeFields} from "./fields.mjs";
 import {interceptionInstalled, MODES, sourceFor} from "./floaters.mjs";
+import {SYSTEMS, hitChance} from "./hitchance.mjs";
 import {presetFor} from "./presets.mjs";
 import {readField} from "./reader.mjs";
 import {currentFields} from "./registry.mjs";
@@ -89,6 +90,16 @@ async function checkAll() {
     }
     check(!failed.length, "STT.SELFTEST.Read", {fields: failed.join(", "), token: token.document.name});
     check(drawWorks(token, fields), "STT.SELFTEST.Draw", {token: token.document.name});
+    // The hit chance reads the weapons of an actor, which only shows once the GM ticks the field: test it anyway
+    if ( game.system.id in SYSTEMS ) {
+      let works = true;
+      try {
+        hitChance(game.system.id, token.actor, token.actor);
+      } catch(err) {
+        works = false;
+      }
+      check(works, "STT.SELFTEST.HitChance", {token: token.document.name, system: game.system.title});
+    }
   }
   else notes.push(t("STT.SELFTEST.NoToken"));
   if ( !setting("enabled") ) notes.push(t("STT.SELFTEST.Disabled"));

@@ -4,6 +4,8 @@
  * functions without Foundry, so the tests can run them.
  */
 
+import {d20Chance, degreeChance} from "./hitchance.mjs";
+
 /** What each member of the cast shows in the tooltip: hit points now and at most, armor, speed, level or challenge. */
 export const STATES = {
   ari: {hp: 31, max: 44, ac: 18, walk: 30, level: 5, status: []},
@@ -15,6 +17,24 @@ export const STATES = {
   bandit2: {hp: 16, max: 16, ac: 12, walk: 30, cr: 0.125, status: []},
   wolf: {hp: 22, max: 22, ac: 13, walk: 40, cr: 0.25, status: []}
 };
+
+/** Ari attacks in the hit chance samples: the attack bonus of the longsword. */
+export const SAMPLE_ATTACK = {attacker: "ari", bonus: 7};
+
+/**
+ * The hit chance Ari has against a member of the cast, made up from the armor class of the cast: d20 maths for D&D 5e,
+ * degrees of success for Pathfinder 2e. Nothing for Ari himself.
+ * @param {string} targetId
+ * @param {string} systemId
+ * @param {string} weapon       The name of the weapon
+ * @returns {{probability: number, crit?: number, weapon: string}|null}
+ */
+export function sampleHitChance(targetId, systemId, weapon) {
+  const state = STATES[targetId];
+  if ( !state || (targetId === SAMPLE_ATTACK.attacker) ) return null;
+  if ( systemId === "pf2e" ) return {...degreeChance({bonus: SAMPLE_ATTACK.bonus, ac: state.ac}), weapon};
+  return {probability: d20Chance({bonus: SAMPLE_ATTACK.bonus, ac: state.ac}), weapon};
+}
 
 /**
  * The data of an unsaved actor for one member of the cast, in the shape of the game system (D&D 5e in detail, other

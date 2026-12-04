@@ -51,6 +51,28 @@ Values that a token does not have stay out of its tooltip, for example the CR of
 
 Things get no tooltip: heaps, chests and vaults of loot pile modules (merchants keep theirs) and loot actors of Pathfinder 2e. A token outside the window gets none either, also while Alt is held. In the combat tracker the tooltip belongs to the entry instead, see [Combat tracker](#combat-tracker).
 
+### Hit chance
+
+For D&D 5e and Pathfinder 2e the field *Hit chance* tells how likely your attacker is to hit the hovered token, for example *60 % (Longsword)*. It starts switched off, because it reveals the armor class of the target in a roundabout way: a player who sees *60 %* with a known bonus can work back to the AC. Tick *Show* in the field window to use it. Other systems have no hit chance field. Daggerheart, Crucible, Shadowdark and Savage Worlds could follow, as their attacks also roll against a fixed number.
+
+**Who attacks.** The attacker is your single selected token, as long as it is not the hovered one. Without a selection it is the token of your character on the scene. With several tokens selected, or without a character, the field stays out. The attacker changes with the selection while the pointer rests on a token, and the field is worked out again when the armor class of the target, or the weapons and bonuses of the attacker, change.
+
+**D&D 5e.** The best attack of the attacker counts: every attack activity of every equipped weapon, with the attack bonus the system works out itself (ability, proficiency, magic bonus, bonus effects), against the armor class of the target. A natural 20, or a result in the critical range of the weapon, always hits, a natural 1 always misses. Advantage and disadvantage, cover, conditions and situational bonuses are not counted. A weapon that is not equipped, and spells, do not count.
+
+**Pathfinder 2e.** The first ready strike of the attacker counts, the first attack of the strike (without the multiple attack penalty), against the armor class of the target. The field shows the chance to hit and the chance of a critical hit, for example *55 %, crit 10 %* (a natural 20 raises the degree of success by one step, a natural 1 lowers it).
+
+**Who sees what.** The field follows the audience and the forms of every field, and its starting setting is careful: the GM sees the exact chance, players see it exactly against friendly tokens and other player characters, and as a word against neutral and hostile tokens. Secret tokens show nothing. Change this in the field window: the audience *GM only* keeps the field to yourself, the form *Hidden* for hostile tokens shows players nothing against foes, and *Exact* gives them the number. Owners and observers of the hovered token see the exact value. The weapon name is shown in both forms.
+
+| Word | Chance to hit |
+| --- | --- |
+| Very likely | 80 % or more |
+| Likely | 60 to 79 % |
+| Even odds | 40 to 59 % |
+| Unlikely | 20 to 39 % |
+| Very unlikely | under 20 % |
+
+The preview in the field window works out the chance from the nearest other token when nothing else is selected. *Self test* checks that the attack data of the system can be read. The sample windows *Hit chance as GM* and *Hit chance as a player* show the field with made-up data.
+
 ### Health words
 
 Fields with a current and a maximum value (HP, health, morale, token bars) and counts that grow worse (wounds, madness) can be shown as a word instead of numbers:
@@ -182,7 +204,7 @@ The module can take part in a small usage report shared by all of Sephral’s mo
 With the GM’s consent only the active GM’s browser counts, and it sends at most one report a day. The counts are kept in a hidden world setting, so all browsers and computers of the GM count together, and turning the statistics off deletes them. A copy of a world gets its own world ID. The question lists everything the report contains, from the Foundry version to a random world ID. For Token Tooltips it holds:
 
 * on how many of the last 30 days the module was used
-* whether the GM saw a tooltip, held or toggled the key for all tooltips and saw the tooltips at a turn start (once per session each), how often the GM saved, exported and imported the fields and added an own field, whether the GM saw distance, elevation or cover and a tooltip in the combat tracker (once per session each), how many floating numbers the GM's screen showed or ruled on
+* whether the GM saw a tooltip, held or toggled the key for all tooltips and saw the tooltips at a turn start (once per session each), how often the GM saved, exported and imported the fields and added an own field, whether the GM saw distance, elevation, cover or hit chance and a tooltip in the combat tracker (once per session each), how many floating numbers the GM's screen showed or ruled on
 * the settings *Look*, *Show tooltips*, *Position*, *Size*, *Show all tooltips*, *Tooltips at the start of a turn*, *Follow the name display of each token* and *Floating numbers* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
@@ -223,7 +245,7 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 | `refresh()` | Redraws the tooltips on the screen |
 | `runSelfTest()` | The self test (GM) |
 | `saveDebugFile()` | Saves the debug file of Sephral’s modules (GM) |
-| `samples()` | Lists sample windows with made-up tokens: tooltips as GM and as a player, all tooltips at once, floating numbers, the field window and its import question |
+| `samples()` | Lists sample windows with made-up tokens: tooltips as GM and as a player, the hit chance as GM and as a player, all tooltips at once, floating numbers, the field window and its import question |
 
 The sample windows show the tooltip elements of a made-up party and its foes, rendered by the module's own code from actors that exist only in memory. They create no token, change no scene and save nothing, buttons that would save, export or import only say that they do nothing.
 

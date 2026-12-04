@@ -49,6 +49,15 @@ const ELEVATION = {id: "tokenElevation", type: "elevation", needsOrigin: true, l
   read: ({token, env}) => env.elevationOf?.(token) ?? null, defaults: defaults("everyone", EXACT, false)};
 
 /**
+ * The hit chance of the user's attacker against the hovered token (dnd5e, PF2e). It tells the armor class of the target
+ * in a roundabout way, so it is off until the GM ticks it, and others see it as words against everyone but friends.
+ */
+const HITCHANCE = {id: "hitChance", type: "hitchance", needsOrigin: true, label: "STT.Field.hitChance",
+  icon: "fa-solid fa-crosshairs", read: ({token, env}) => env.hitChanceTo?.(token) ?? null,
+  defaults: defaults("everyone", {party: "exact", friendly: "exact", neutral: "descriptive", hostile: "descriptive",
+    secret: "hidden"}, false)};
+
+/**
  * The cover field of a system that knows cover.
  * @param {Function} read   ({actor, env}) => value
  * @returns {object}
@@ -191,6 +200,7 @@ const DND5E = {
       path: "system.details.cr", defaults: defaults("gm", NONE)},
     DISTANCE,
     ELEVATION,
+    HITCHANCE,
     coverField(dnd5eCover),
     EFFECTS
   ]
@@ -275,6 +285,7 @@ const PF2E = {
       path: "system.attributes.classDC.value", defaults: defaults("owner", NONE, false)},
     DISTANCE,
     ELEVATION,
+    HITCHANCE,
     coverField(pf2eCover),
     EFFECTS
   ]

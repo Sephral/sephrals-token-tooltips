@@ -4,6 +4,7 @@
 
 import {MAX_CELLS, elevationOf as elevationInfo, flatOffsets, nearestMeasure, pickOrigin, rectGap, roundDistance,
   unitsFromPixels} from "./measure.mjs";
+import {hitChance, pickAttacker} from "./hitchance.mjs";
 import {getPath} from "./presets.mjs";
 
 /**
@@ -155,12 +156,41 @@ export function elevationOfToken(doc, preview=false) {
   return info ? {...info, units: canvas?.scene?.grid?.units ?? ""} : null;
 }
 
+/**
+ * The token that attacks the hovered one: the viewer's single controlled token, else the token of the user's character
+ * (see pickAttacker). The field window's preview takes the nearest other token when there is none.
+ * @param {TokenDocument} doc
+ * @param {boolean} [preview=false]
+ * @returns {TokenDocument|null}
+ */
+export function attackerOf(doc, preview=false) {
+  if ( !canvas?.ready || (doc?.parent !== canvas.scene) ) return null;
+  const character = game.user.character;
+  const own = character ? (canvas.tokens.placeables.find(t => t.actor?.id === character.id)?.document ?? null) : null;
+  const picked = pickAttacker({controlled: canvas.tokens.controlled.map(t => t.document), target: doc, character: own});
+  if ( picked || !preview ) return picked;
+  return originOf(doc, true);
+}
+
+/**
+ * The hit chance of the attacker against a token, for the field.
+ * @param {TokenDocument} doc
+ * @param {boolean} [preview=false]
+ * @returns {{probability: number, crit?: number, weapon: string}|null}
+ */
+export function hitChanceTo(doc, preview=false) {
+  const from = attackerOf(doc, preview);
+  if ( !from?.actor || !doc?.actor ) return null;
+  return hitChance(game.system.id, from.actor, doc.actor);
+}
+
 /** The helpers readers may use. */
 export const ENV = {effectsOf, barOf, choiceName, distanceTo: doc => distanceTo(doc),
-  elevationOf: doc => elevationOfToken(doc)};
+  elevationOf: doc => elevationOfToken(doc), hitChanceTo: doc => hitChanceTo(doc)};
 
 /** The helpers for the field window's preview: distances count from the nearest other token. */
-const PREVIEW_ENV = {...ENV, distanceTo: doc => distanceTo(doc, true), elevationOf: doc => elevationOfToken(doc, true)};
+const PREVIEW_ENV = {...ENV, distanceTo: doc => distanceTo(doc, true), elevationOf: doc => elevationOfToken(doc, true),
+  hitChanceTo: doc => hitChanceTo(doc, true)};
 
 /**
  * Read one field from a token.
@@ -168,10 +198,11 @@ const PREVIEW_ENV = {...ENV, distanceTo: doc => distanceTo(doc, true), elevation
  * @param {TokenDocument} token
  * @param {object} [options]
  * @param {boolean} [options.preview=false]   The preview of the field window
+ * @param {object} [options.env]               Other helpers (the sample windows bring made-up ones)
  * @returns {*}
  */
-export function readField(field, token, {preview=false}={}) {
+export function readField(field, token, {preview=false, env=null}={}) {
   const actor = token?.actor ?? null;
-  if ( field.read ) return field.read({actor, token, env: preview ? PREVIEW_ENV : ENV});
+  if ( field.read ) return field.read({actor, token, env: env ?? (preview ? PREVIEW_ENV : ENV)});
   return getPath(actor, field.path);
 }

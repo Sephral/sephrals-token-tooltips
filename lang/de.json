@@ -169,7 +169,8 @@
       "die": "Würfel",
       "senses": "Sinne",
       "distance": "Entfernung",
-      "elevation": "Höhe"
+      "elevation": "Höhe",
+      "hitchance": "Trefferchance"
     },
     "Disposition": {
       "party": "Gruppenmitglied",
@@ -250,7 +251,8 @@
       "physicalMonitor": "Körperlicher Zustandsmonitor",
       "stunMonitor": "Betäubungsmonitor",
       "edge": "Edge",
-      "defenseRating": "Verteidigungswert"
+      "defenseRating": "Verteidigungswert",
+      "hitChance": "Trefferchance"
     },
     "Health": {
       "unhurt": "Unverletzt",
@@ -312,6 +314,7 @@
       "Generic": "{system} hat keine eigene Vorlage, die Tooltips zeigen die Token-Leisten und Effekte. Weitere Werte kommen als eigene Felder dazu.",
       "Read": "Diese Felder ließen sich bei {token} nicht lesen: {fields}",
       "Draw": "Der Test-Tooltip für {token} ließ sich nicht zeichnen.",
+      "HitChance": "Die Trefferchance ließ sich aus den Waffen von {token} nicht berechnen. Die Angriffsdaten von {system} haben sich vielleicht geändert.",
       "NoToken": "In der angezeigten Szene gibt es keinen Token, deshalb wurde kein Feld gelesen. Öffne eine Szene mit Tokens und starte den Test erneut.",
       "Disabled": "Die Tooltips sind in den Einstellungen dieses Geräts abgeschaltet.",
       "Problems": "Token Tooltips: {problems} von {checks} Prüfungen fehlgeschlagen.",
@@ -388,7 +391,19 @@
       "PickerAll": "Felder der Tooltips: alle Werte der Figur",
       "Import": "Felder der Tooltips: Import",
       "GmNote": "Die SL sieht jeden Wert genau.",
-      "PlayerNote": "Ein Spieler besitzt Ari. Bei allen anderen zeigt sich, was die SL für die Gruppe und für feindliche Figuren erlaubt."
+      "PlayerNote": "Ein Spieler besitzt Ari. Bei allen anderen zeigt sich, was die SL für die Gruppe und für feindliche Figuren erlaubt.",
+      "HitChanceGm": "Trefferchance als SL",
+      "HitChancePlayer": "Trefferchance als Spieler",
+      "HitChanceNote": "Ari greift mit dem Langschwert an. Die SL sieht die genaue Chance gegen alle.",
+      "HitChancePlayerNote": "Ari greift mit dem Langschwert an. Ein Spieler sieht die genaue Chance gegen Freunde und ein Wort gegen feindliche Figuren."
+    },
+    "HitChance": {
+      "veryLikely": "Sehr wahrscheinlich",
+      "likely": "Wahrscheinlich",
+      "even": "Ungewiss",
+      "unlikely": "Unwahrscheinlich",
+      "veryUnlikely": "Kaum",
+      "crit": "Krit {value}"
     }
   }
 }

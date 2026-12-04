@@ -3,10 +3,11 @@
  * and the values it read from the token.
  */
 
+import {formatHitChance} from "./hitchance.mjs";
 import {resolveForm} from "./visibility.mjs";
 
 /** The field types that know a description form. */
-export const DESCRIBABLE = new Set(["resource", "count", "bar"]);
+export const DESCRIBABLE = new Set(["resource", "count", "bar", "hitchance"]);
 
 /**
  * Whether a field has a description form.
@@ -234,6 +235,7 @@ export function formatValue(field, value, form, t) {
     case "list": return formatList(value);
     case "distance": return formatDistance(value);
     case "elevation": return formatElevation(value);
+    case "hitchance": return formatHitChance(value, form, t);
     case "number": {
       // Crucible keeps an immunity as an infinite resistance
       if ( Math.abs(value) === Infinity ) return {kind: "text", text: value > 0 ? "∞" : "-∞"};

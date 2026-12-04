@@ -169,7 +169,8 @@
       "die": "Die",
       "senses": "Senses",
       "distance": "Distance",
-      "elevation": "Elevation"
+      "elevation": "Elevation",
+      "hitchance": "Hit chance"
     },
     "Disposition": {
       "party": "Party member",
@@ -250,7 +251,8 @@
       "physicalMonitor": "Physical monitor",
       "stunMonitor": "Stun monitor",
       "edge": "Edge",
-      "defenseRating": "Defense rating"
+      "defenseRating": "Defense rating",
+      "hitChance": "Hit chance"
     },
     "Health": {
       "unhurt": "Unhurt",
@@ -312,6 +314,7 @@
       "Generic": "{system} has no preset of its own, the tooltips show the token bars and effects. Add more values as your own fields.",
       "Read": "These fields could not be read from {token}: {fields}",
       "Draw": "The test tooltip for {token} could not be drawn.",
+      "HitChance": "The hit chance could not be worked out from the weapons of {token}. The attack data of {system} may have changed.",
       "NoToken": "There is no token on the viewed scene, so no field was read. Open a scene with tokens and run the test again.",
       "Disabled": "Tooltips are switched off in the settings of this device.",
       "Problems": "Token Tooltips: {problems} of {checks} checks failed.",
@@ -388,7 +391,19 @@
       "PickerAll": "Tooltip fields: all values of the token",
       "Import": "Tooltip fields: import",
       "GmNote": "The GM sees every value exactly.",
-      "PlayerNote": "A player owns Ari. Everyone else shows what the GM allows for the party and for hostile tokens."
+      "PlayerNote": "A player owns Ari. Everyone else shows what the GM allows for the party and for hostile tokens.",
+      "HitChanceGm": "Hit chance as GM",
+      "HitChancePlayer": "Hit chance as a player",
+      "HitChanceNote": "Ari attacks with the longsword. The GM sees the exact chance against everyone.",
+      "HitChancePlayerNote": "Ari attacks with the longsword. A player sees the exact chance against friends and a word against hostile tokens."
+    },
+    "HitChance": {
+      "veryLikely": "Very likely",
+      "likely": "Likely",
+      "even": "Even odds",
+      "unlikely": "Unlikely",
+      "veryUnlikely": "Very unlikely",
+      "crit": "crit {value}"
     }
   }
 }

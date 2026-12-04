@@ -6,7 +6,7 @@ import {openFields, refreshPreview} from "./fields-app.mjs";
 import {registerFloaters} from "./floaters.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
 import {applyModuleLanguage} from "./language.mjs";
-import {clear, concerns, followsOrigin, onCombatTurn, onDestroyToken, onHoverToken, onKey, onRefreshToken,
+import {clear, concerns, concernsOrigin, followsOrigin, onCombatTurn, onDestroyToken, onHoverToken, onKey, onRefreshToken,
   onRenderTracker, refresh, reposition, watchPointer} from "./overlay.mjs";
 import {currentFields, registerField, registeredFields} from "./registry.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
@@ -27,7 +27,7 @@ Hooks.once("init", () => {
   // Counted only on the active GM's client, like every Sephral module
   registerUsage(MODULE_ID, {
     features: ["tooltipSession", "showAllHeld", "showAllToggled", "turnTooltips", "fieldsSaved", "customField", "floaterShown", "floaterRules", "distanceShown",
-      "trackerTooltip", "fieldsExported", "fieldsImported"],
+      "trackerTooltip", "fieldsExported", "fieldsImported", "hitChanceShown"],
     settings: ["theme", "enabled", "position", "size", "respectNames", "floaters", "showAllMode", "turnTooltips"]
   });
   game.keybindings.register(MODULE_ID, "showAll", {
@@ -121,7 +121,7 @@ function actorOf(document) {
  * @param {string} [tokenId]
  */
 function changed(actor, tokenId=null) {
-  if ( concerns(actor, tokenId) ) refresh();
+  if ( concerns(actor, tokenId) || concernsOrigin(actor) ) refresh();
   refreshPreview();
 }
 
