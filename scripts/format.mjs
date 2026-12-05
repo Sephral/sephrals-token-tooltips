@@ -54,7 +54,8 @@ export function healthTone(fraction) {
 }
 
 /**
- * Format a challenge rating: 0.125 → 1/8, 0.25 → 1/4, 0.5 → 1/2, others as they are.
+ * Format a challenge rating: 0.125 → 1/8, 0.25 → 1/4, 0.5 → 1/2, others as they are. Pathfinder 1e keeps 1/3 as
+ * 0.3375 and 1/6 as 0.1625: those and other near values of thirds and sixths read as the fraction too.
  * @param {*} value
  * @returns {string|null}
  */
@@ -62,7 +63,10 @@ export function formatCr(value) {
   const number = toNumber(value);
   if ( number === null ) return null;
   const fractions = {0.125: "1/8", 0.25: "1/4", 0.5: "1/2"};
-  return fractions[number] ?? String(number);
+  if ( fractions[number] ) return fractions[number];
+  if ( Math.abs(number - (1 / 3)) < 0.01 ) return "1/3";
+  if ( Math.abs(number - (1 / 6)) < 0.01 ) return "1/6";
+  return String(number);
 }
 
 /**
@@ -108,20 +112,38 @@ export function formatCount(data, form) {
 }
 
 /**
- * Speeds as one line: the walking speed first without a label, the others with theirs.
- * @param {Array<{type: string, value: number, units?: string}>} speeds
- * @param {Function} labelOf   Label for a movement type
+ * Speeds as one line: the walking speed first without a label, the others with theirs. A value of true is a sense
+ * without a range (only its name), a maneuver follows its speed in brackets (PF1 flying). Several of them do not break.
+ * @param {Array<{type: string, value: number|true, units?: string, maneuver?: string}>} speeds
+ * @param {Function} labelOf   Label for a movement type, and for "maneuver.<key>"
  * @returns {object|null}
  */
 export function formatMovement(speeds, labelOf) {
-  const list = (Array.isArray(speeds) ? speeds : []).filter(s => toNumber(s?.value) > 0);
+  const list = (Array.isArray(speeds) ? speeds : []).filter(s => (s?.value === true) || (toNumber(s?.value) > 0));
   if ( !list.length ) return null;
   list.sort((a, b) => ((a.type === "walk") ? -1 : (b.type === "walk") ? 1 : 0));
   const parts = list.map(s => {
+    if ( s.value === true ) return labelOf(s.type);
     const amount = [toNumber(s.value), s.units].filter(v => (v !== null) && (v !== undefined) && (v !== "")).join(" ");
-    return s.type === "walk" ? amount : `${labelOf(s.type)} ${amount}`;
+    const maneuver = s.maneuver ? ` (${labelOf(`maneuver.${s.maneuver}`)})` : "";
+    return s.type === "walk" ? `${amount}${maneuver}` : `${labelOf(s.type)} ${amount}${maneuver}`;
   });
-  return {kind: "text", text: parts.join(", ")};
+  // Several speeds or senses stay on one line, the tooltip grows for them instead of breaking a pair
+  return {kind: "text", text: parts.join(", "), nowrap: parts.length > 1};
+}
+
+/**
+ * Totals of one defense as one line, the way a stat block lists them: the first without a name, the others with
+ * theirs ("18, touch 12, flat-footed 16"). The line does not break, the tooltip may grow a little for it.
+ * @param {Array<{type: string, value: number}>} parts
+ * @param {Function} labelOf   Label for a part
+ * @returns {object|null}
+ */
+export function formatDefenses(parts, labelOf) {
+  const list = (Array.isArray(parts) ? parts : []).filter(p => toNumber(p?.value) !== null);
+  if ( !list.length ) return null;
+  const text = list.map((p, i) => (i === 0 ? String(toNumber(p.value)) : `${labelOf(p.type)} ${toNumber(p.value)}`)).join(", ");
+  return {kind: "text", text, nowrap: list.length > 1};
 }
 
 /**
@@ -227,6 +249,7 @@ export function formatValue(field, value, form, t) {
     case "count": return formatCount(value, form);
     case "movement": return formatMovement(value, labelOf("Move"));
     case "senses": return formatMovement(value, labelOf("Sense"));
+    case "defenses": return formatDefenses(value, labelOf("Defense"));
     case "effects": return formatEffects(value);
     case "cr": {
       const text = formatCr(value);

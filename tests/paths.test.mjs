@@ -174,3 +174,15 @@ test("own fields on a path the shortlist knows name their keys like the system",
   assert.equal(nameKeys("med", key => key.toUpperCase()), "MED");
   assert.equal(nameKeys(5, key => key), 5);
 });
+
+test("a shim getter of an object (Pathfinder 1e traits.languages.value) is never read, not even to spot a resource", () => {
+  let reads = 0;
+  const languages = {base: ["common"], custom: []};
+  Object.defineProperty(languages, "value", {get() { reads++; return ["common"]; }, enumerable: true});
+  const system = {traits: {languages}, attributes: {hp: {value: 5, max: 9}}};
+  const entries = flattenPaths(system);
+  assert.equal(reads, 0);
+  assert.equal(isResource(languages), false);
+  assert.ok(entries.some(e => (e.path === "system.attributes.hp") && (e.format === "resource")));
+  assert.ok(!entries.some(e => e.path === "system.traits.languages.value"));
+});

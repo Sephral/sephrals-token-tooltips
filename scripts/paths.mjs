@@ -41,7 +41,23 @@ export function shortlistFor(presetId, fields) {
  */
 export function isResource(value) {
   if ( !value || (typeof value !== "object") || Array.isArray(value) ) return false;
-  return (typeof value.value === "number") && (typeof value.max === "number");
+  return (typeof dataOf(value, "value") === "number") && (typeof dataOf(value, "max") === "number");
+}
+
+/**
+ * A property of an object without calling a getter of the object itself: those are shims for old places of a value
+ * that warn when read (Pathfinder 1e keeps traits.languages.value that way). Getters of its class still count.
+ * @param {object} object
+ * @param {string} key
+ * @returns {*}
+ */
+function dataOf(object, key) {
+  if ( Object.getOwnPropertyDescriptor(object, key)?.get ) return undefined;
+  try {
+    return object[key];
+  } catch(err) {
+    return undefined;
+  }
 }
 
 /**

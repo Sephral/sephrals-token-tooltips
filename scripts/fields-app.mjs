@@ -99,7 +99,11 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         custom: !!field.custom,
         external: !!field.external,
         path: field.path ?? "",
-        types: field.actorTypes?.join(", ") ?? "",
+        // The actor types by the names the system gives them ("Spielercharakter (SC)" instead of "character")
+        types: (field.actorTypes ?? []).map(type => {
+          const key = CONFIG.Actor?.typeLabels?.[type];
+          return key ? game.i18n.localize(key) : type;
+        }).join(", "),
         config: field.config,
         everyone: field.config.audience === "everyone",
         audienceChoices: choices(AUDIENCES),
@@ -360,12 +364,22 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     button?.setAttribute("aria-expanded", String(open));
     button?.classList.toggle("active", open);
     if ( !open ) return;
-    // As high as the room above the add row allows
+    // The whole room above the add row, from the top of the column: the panel covers the heading and the list as one
+    // sheet, so no line peeks out half covered above it (also when a search leaves few values)
     const main = this.element.querySelector(".stt-fields-main");
     const box = this.element.querySelector(".stt-add");
-    if ( main && box ) {
-      const room = box.getBoundingClientRect().top - main.getBoundingClientRect().top - 20;
-      panel.style.maxHeight = `${Math.max(180, Math.min(460, Math.round(room)))}px`;
+    const anchor = panel.offsetParent;
+    if ( main && box && anchor ) {
+      const column = main.getBoundingClientRect();
+      const frame = anchor.getBoundingClientRect();
+      const top = column.top + 4;
+      // Down to the add box with its legend, nothing of the list peeks out between them
+      const bottom = box.getBoundingClientRect().top - 2;
+      panel.style.left = `${Math.round(column.left + 4 - frame.left)}px`;
+      panel.style.right = `${Math.round(frame.right - (column.right - 4))}px`;
+      panel.style.bottom = `${Math.round(frame.bottom - bottom)}px`;
+      panel.style.height = `${Math.max(180, Math.round(bottom - top))}px`;
+      panel.style.maxHeight = "none";
     }
     const search = panel.querySelector("[name=pickerSearch]");
     if ( search && (search.value !== this.#picker.query) ) search.value = this.#picker.query;

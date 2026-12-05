@@ -61,9 +61,9 @@ test("a count grows worse and is never described as down", () => {
 test("speeds: walking first and without a label", () => {
   const out = formatMovement([{type: "fly", value: 60, units: "ft"}, {type: "walk", value: 30, units: "ft"},
     {type: "swim", value: 0}], type => type.toUpperCase());
-  assert.deepEqual(out, {kind: "text", text: "30 ft, FLY 60 ft"});
+  assert.deepEqual(out, {kind: "text", text: "30 ft, FLY 60 ft", nowrap: true});
   assert.equal(formatMovement([], () => ""), null);
-  assert.deepEqual(formatMovement([{type: "walk", value: 6}], () => ""), {kind: "text", text: "6"});
+  assert.deepEqual(formatMovement([{type: "walk", value: 6}], () => ""), {kind: "text", text: "6", nowrap: false});
 });
 
 test("effects once each, with or without a picture", () => {
@@ -157,5 +157,5 @@ test("modifiers with their sign, dice sizes, yes and no, endless numbers", () =>
 test("senses like speeds, with their own names", () => {
   const tt = key => ({"STT.Sense.darkvision": "darkvision"})[key] ?? key;
   assert.deepEqual(formatValue({type: "senses"}, [{type: "darkvision", value: 60, units: "ft"},
-    {type: "echo", value: 10, units: "ft"}], "exact", tt), {kind: "text", text: "darkvision 60 ft, echo 10 ft"});
+    {type: "echo", value: 10, units: "ft"}], "exact", tt), {kind: "text", text: "darkvision 60 ft, echo 10 ft", nowrap: true});
 });

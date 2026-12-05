@@ -123,3 +123,20 @@ test("a dense row: the later box slides past the boxes in the way, still inside 
   assert.equal(overlaps(box(second, big), tokens[1], 0), false);
   assert.ok(second.left >= MARGIN && second.top >= MARGIN && second.left + big.width <= win.width - MARGIN);
 });
+
+test("the free part of the window: a tooltip keeps clear of the sidebar on the right and the controls on the left", () => {
+  const size = {width: 260, height: 120};
+  // Sidebar from x 1300: right of the token there is no room, the tooltip flips left instead of going under the sidebar
+  const area = {left: 60, top: 0, width: 1300, height: 900};
+  const nearSidebar = placeTooltip({left: 1150, top: 400, width: 100, height: 100}, size, area, "right");
+  assert.equal(nearSidebar.side, "left");
+  assert.ok(nearSidebar.left + size.width <= 1300 - MARGIN);
+  // Next to the controls the clamp keeps it right of them
+  const nearControls = placeTooltip({left: 40, top: 400, width: 100, height: 100}, size, area, "above");
+  assert.ok(nearControls.left >= 60 + MARGIN);
+  // Without the edges it works as before
+  assert.deepEqual(placeTooltip({left: 40, top: 400, width: 100, height: 100}, size, {width: 1300, height: 900}, "above").left, MARGIN);
+  const avoid = placeAvoiding({left: 1150, top: 400, width: 100, height: 100}, size, area, "right",
+    [{left: 880, top: 380, width: 260, height: 140}]);
+  assert.ok(avoid.left + size.width <= 1300 - MARGIN, JSON.stringify(avoid));
+});

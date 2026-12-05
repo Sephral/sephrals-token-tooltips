@@ -19,6 +19,7 @@ Each game system has a preset of fields. The GM switches fields on and off, chan
 | Shadowrun 6th Edition | Name, physical monitor (described for neutral and hostile tokens), effects (everyone), stun monitor, edge, defense rating (GM, owners, observers) |
 | Dolmenwood | Name, HP (described for neutral and hostile tokens), speed, effects (everyone), AC, level (GM, owners, observers) |
 | RuneQuest: Roleplaying in Glorantha | Name, HP (described for neutral and hostile tokens), movement rate, effects (everyone), magic points, hero points (GM, owners, observers) |
+| Pathfinder 1e | Name, HP (described for neutral and hostile tokens), speed with every mode the creature has and the fly maneuverability, effects (everyone), temp HP, nonlethal damage, AC with touch and flat footed on one line, level of characters (GM, owners, observers), CR of NPCs (GM only) |
 | Any other system | Name, bar 1 (everyone, described for neutral and hostile tokens), bar 2 (GM, owners and observers), effects and conditions (everyone). The bars show the attributes the token shows as its bars. |
 
 Some values are often needed in play but not at every table. They are part of the preset and start switched off, so a tick in *Show* is all it takes:
@@ -33,8 +34,13 @@ Some values are often needed in play but not at every table. They are part of th
 | Call of Cthulhu 7th Edition | Build, damage bonus |
 | Project FU | Inventory points, zenit, initiative, in crisis (shows *Yes*, for everyone) |
 | Shadowrun 6th Edition | Initiative |
+| Pathfinder 1e | CMD with flat footed, Fortitude, Reflex, Will, Perception, senses (darkvision, low light vision, blindsight, blindsense, tremorsense, true seeing, lifesense, scent) |
 
 The presets of Daggerheart, Call of Cthulhu 7th Edition, Shadowdark, Project FU, Shadowrun 6th Edition, Dolmenwood and RuneQuest were written from the data models of the system releases listed under [Compatibility](#compatibility). Daggerheart counts hit points and stress as marked boxes, so a higher value is worse, and the health word follows the unmarked share.
+
+Pathfinder 1e lists its values like a stat block: AC 18, touch 12, flat footed 16 and every speed in one line, modes of 0 left out. Distances follow the units of the world (feet or meters, as the system converts them), and a challenge rating of a third reads 1/3. The system floats its own health changes, so floating numbers leave them alone. The preset was tested with Pathfinder 1e 11.11, which runs on Foundry 12 and 13.
+
+Several speeds, senses or defense values stay on one line: the tooltip grows a little for them instead of breaking a value in two. Tooltips keep clear of the scene controls and the sidebar.
 
 ### Distance, elevation and cover
 
@@ -240,8 +246,8 @@ The first button in the module settings, *Sephral’s Modules* (GMs only), opens
 
 ## Compatibility
 
-* Foundry VTT 13 and 14, any game system. Presets for D&D 5e (5 and 6), Pathfinder 2e, Savage Worlds (5 and 6), Crucible, Daggerheart, Call of Cthulhu 7th Edition, Shadowdark, Project FU, Shadowrun 6th Edition, Dolmenwood and RuneQuest.
-* The data paths of the newer presets were read from the released systems: Daggerheart 2.12.9, Call of Cthulhu 7th Edition 9.2, Shadowdark 4.1.1, Project FU 4.16.3 and 5.0.0 rc 3, Shadowrun 6th Edition (Eden) 4.0.11, Dolmenwood 2.3.0 and RuneQuest 6.1.1. These systems decide which Foundry versions they run on. The module tells the GM once when a newer version of the system is installed.
+* Foundry VTT 13 and 14, any game system. Presets for D&D 5e (5 and 6), Pathfinder 2e, Pathfinder 1e, Savage Worlds (5 and 6), Crucible, Daggerheart, Call of Cthulhu 7th Edition, Shadowdark, Project FU, Shadowrun 6th Edition, Dolmenwood and RuneQuest.
+* The data paths of the newer presets were read from the released systems: Daggerheart 2.12.9, Call of Cthulhu 7th Edition 9.2, Shadowdark 4.1.1, Project FU 4.16.3 and 5.0.0 rc 3, Shadowrun 6th Edition (Eden) 4.0.11, Dolmenwood 2.3.0, RuneQuest 6.1.1 and Pathfinder 1e 11.11. These systems decide which Foundry versions they run on. The module tells the GM once when a newer version of the system is installed.
 * The tooltips sit above the map and below windows, the sidebar and the floating bars of other modules.
 * Like every value that reaches a player's browser, the data behind a tooltip could be read by a player who opens the browser tools. Token Tooltips decides what is shown, not what Foundry sends.
 

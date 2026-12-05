@@ -660,6 +660,166 @@ const RQG = {
 };
 
 /* -------------------------------------------- */
+/*  Pathfinder 1e                               */
+/* -------------------------------------------- */
+
+/** PF1 movement modes in the order of its stat blocks (land first, then alphabetical), with the type names used here. */
+const PF1_MOVES = [["land", "walk"], ["burrow", "burrow"], ["climb", "climb"], ["fly", "fly"], ["swim", "swim"]];
+
+/** The fly maneuverabilities of PF1. */
+const PF1_MANEUVERS = ["clumsy", "poor", "average", "good", "perfect"];
+
+/** PF1 senses with a range, and low-light vision (a switch), in the order of its stat blocks. */
+const PF1_SENSES = [["dv", "darkvision"], ["ll", "lowLight"], ["bs", "blindsight"], ["bse", "blindsense"],
+  ["ts", "tremorsense"], ["tr", "trueSeeing"], ["ls", "lifesense"], ["sc", "scent"]];
+
+/**
+ * A PF1 distance in the units of the world: the system keeps feet and converts them when the world uses meters.
+ * @param {number} feet
+ * @returns {{value: number, units: string}}
+ */
+export function pf1Distance(feet) {
+  const convert = globalThis.pf1?.utils?.convertDistance;
+  if ( typeof convert === "function" ) {
+    try {
+      const [value, units] = convert(feet);
+      if ( Number.isFinite(Number(value)) ) return {value: Number(value), units: units || "ft"};
+    } catch(err) {}
+  }
+  return {value: feet, units: "ft"};
+}
+
+/**
+ * PF1 speeds: system.attributes.speed holds a total per mode with armor, load and buffs. Modes the creature does not
+ * have (0) stay out, flying names its maneuverability.
+ * @param {{actor: object}} data
+ * @returns {Array<{type: string, value: number, units: string, maneuver?: string}>|null}
+ */
+export function pf1Speeds({actor}) {
+  const speed = getPath(actor, "system.attributes.speed");
+  if ( !speed || (typeof speed !== "object") ) return null;
+  const list = [];
+  for ( const [mode, type] of PF1_MOVES ) {
+    const feet = Number(speed[mode]?.total) || 0;
+    if ( feet <= 0 ) continue;
+    const entry = {type, ...pf1Distance(feet)};
+    const maneuver = speed[mode]?.maneuverability;
+    if ( (mode === "fly") && PF1_MANEUVERS.includes(maneuver) ) entry.maneuver = maneuver;
+    list.push(entry);
+  }
+  return list.length ? list : null;
+}
+
+/**
+ * Totals of a PF1 defense in the order of a stat block, the first one without a name: "18, touch 12, flat-footed 16".
+ * @param {object} actor
+ * @param {string} path              Where the defense lives
+ * @param {Array<[string, string]>} parts   [type, path below it]
+ * @returns {Array<{type: string, value: number}>|null}
+ */
+function pf1Totals(actor, path, parts) {
+  const data = getPath(actor, path);
+  if ( !data || (typeof data !== "object") ) return null;
+  const list = [];
+  for ( const [type, below] of parts ) {
+    const raw = getPath(data, below);
+    const value = Number(raw);
+    if ( (raw !== null) && (raw !== undefined) && (raw !== "") && Number.isFinite(value) ) list.push({type, value});
+  }
+  return (list[0]?.type === parts[0][0]) ? list : null;
+}
+
+/**
+ * PF1 armor class: normal, touch and flat-footed.
+ * @param {{actor: object}} data
+ * @returns {Array<{type: string, value: number}>|null}
+ */
+export function pf1ArmorClass({actor}) {
+  return pf1Totals(actor, "system.attributes.ac", [["normal", "normal.total"], ["touch", "touch.total"],
+    ["flatFooted", "flatFooted.total"]]);
+}
+
+/**
+ * PF1 combat maneuver defense, and flat-footed.
+ * @param {{actor: object}} data
+ * @returns {Array<{type: string, value: number}>|null}
+ */
+export function pf1Cmd({actor}) {
+  return pf1Totals(actor, "system.attributes.cmd", [["normal", "total"], ["flatFooted", "flatFootedTotal"]]);
+}
+
+/**
+ * PF1 senses: a range in feet each (total with buffs, else the value), low-light vision as a switch.
+ * @param {{actor: object}} data
+ * @returns {Array<{type: string, value: number|true, units?: string}>|null}
+ */
+export function pf1Senses({actor}) {
+  const senses = getPath(actor, "system.traits.senses");
+  if ( !senses || (typeof senses !== "object") ) return null;
+  const list = [];
+  for ( const [key, type] of PF1_SENSES ) {
+    const sense = senses[key];
+    if ( key === "ll" ) {
+      if ( (sense === true) || (sense?.enabled === true) ) list.push({type, value: true});
+      continue;
+    }
+    const feet = Number((typeof sense === "object") ? (sense?.total ?? sense?.value) : sense) || 0;
+    if ( feet > 0 ) list.push({type, ...pf1Distance(feet)});
+  }
+  return list.length ? list : null;
+}
+
+/**
+ * A PF1 modifier at a path, signed when shown.
+ * @param {string} path
+ * @returns {Function}
+ */
+const pf1Modifier = path => ({actor}) => {
+  const value = getPath(actor, path);
+  return ((value === null) || (value === undefined) || (value === "") || !Number.isFinite(Number(value))) ? null : Number(value);
+};
+
+const PF1 = {
+  id: "pf1",
+  fields: [
+    NAME,
+    {id: "hp", type: "resource", label: "STT.Field.hp", icon: "fa-solid fa-heart",
+      read: resourceAt("system.attributes.hp"), defaults: defaults("everyone", HEALTH)},
+    {id: "tempHp", type: "number", label: "STT.Field.tempHp", icon: "fa-solid fa-heart-circle-plus",
+      read: positiveAt("system.attributes.hp.temp"), defaults: defaults("owner", NONE)},
+    {id: "nonlethal", type: "number", label: "STT.Field.nonlethal", icon: "fa-solid fa-hand-fist",
+      read: positiveAt("system.attributes.hp.nonlethal"), defaults: defaults("owner", NONE)},
+    {id: "ac", type: "defenses", label: "STT.Field.ac", icon: "fa-solid fa-shield-halved", path: "system.attributes.ac",
+      read: pf1ArmorClass, defaults: defaults("owner", NONE)},
+    {id: "speed", type: "movement", label: "STT.Field.speed", icon: "fa-solid fa-person-running",
+      read: pf1Speeds, defaults: defaults("everyone", EXACT)},
+    {id: "level", type: "number", label: "STT.Field.level", icon: "fa-solid fa-star", actorTypes: ["character"],
+      path: "system.details.level.value", defaults: defaults("owner", NONE)},
+    {id: "cr", type: "cr", label: "STT.Field.cr", icon: "fa-solid fa-skull", actorTypes: ["npc"],
+      path: "system.details.cr.total", defaults: defaults("gm", NONE)},
+    // Often needed in play, off until the GM ticks them
+    {id: "cmd", type: "defenses", label: "STT.Field.cmd", icon: "fa-solid fa-hand-back-fist", path: "system.attributes.cmd",
+      read: pf1Cmd, defaults: defaults("owner", NONE, false)},
+    {id: "fortitude", type: "modifier", label: "STT.Field.fortitude", icon: "fa-solid fa-dumbbell",
+      path: "system.attributes.savingThrows.fort.total", read: pf1Modifier("system.attributes.savingThrows.fort.total"),
+      defaults: defaults("owner", NONE, false)},
+    {id: "reflex", type: "modifier", label: "STT.Field.reflex", icon: "fa-solid fa-person-running",
+      path: "system.attributes.savingThrows.ref.total", read: pf1Modifier("system.attributes.savingThrows.ref.total"),
+      defaults: defaults("owner", NONE, false)},
+    {id: "will", type: "modifier", label: "STT.Field.will", icon: "fa-solid fa-brain",
+      path: "system.attributes.savingThrows.will.total", read: pf1Modifier("system.attributes.savingThrows.will.total"),
+      defaults: defaults("owner", NONE, false)},
+    {id: "perception", type: "modifier", label: "STT.Field.perception", icon: "fa-solid fa-eye",
+      path: "system.skills.per.mod", read: pf1Modifier("system.skills.per.mod"), defaults: defaults("owner", NONE, false)},
+    {id: "senses", type: "senses", label: "STT.Field.senses", icon: "fa-solid fa-moon", path: "system.traits.senses",
+      read: pf1Senses, defaults: defaults("owner", NONE, false)},
+    DISTANCE,
+    ELEVATION,
+    EFFECTS
+  ]
+};
+
+/* -------------------------------------------- */
 /*  Any other system                            */
 /* -------------------------------------------- */
 
@@ -687,7 +847,7 @@ const GENERIC = {
 /** All presets by system id. */
 export const PRESETS = {dnd5e: DND5E, pf2e: PF2E, swade: SWADE, crucible: CRUCIBLE, daggerheart: DAGGERHEART,
   CoC7: COC7, shadowdark: SHADOWDARK, projectfu: PROJECTFU, "shadowrun6-eden": SHADOWRUN6, dolmenwood: DOLMENWOOD, rqg: RQG,
-  generic: GENERIC};
+  pf1: PF1, generic: GENERIC};
 
 /**
  * The preset of a game system; systems without their own use the generic one.

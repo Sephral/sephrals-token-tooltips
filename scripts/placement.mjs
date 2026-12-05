@@ -22,14 +22,17 @@ export function onScreen(token, viewport) {
  * The position of a tooltip.
  * @param {{left: number, top: number, width: number, height: number}} token   The token on screen
  * @param {{width: number, height: number}} size                                The tooltip
- * @param {{width: number, height: number}} viewport                            The window
+ * @param {{width: number, height: number, left?: number, top?: number}} viewport   The free part of the window: width and
+ *   height are its right and bottom edges, left and top (0 when missing) its other edges (the interface columns stay clear)
  * @param {"right"|"above"|"below"} [side="right"]   The preferred side; flips when it does not fit
  * @returns {{left: number, top: number, side: string}}
  */
 export function placeTooltip(token, size, viewport, side="right") {
+  const x0 = (viewport.left ?? 0) + MARGIN;
+  const y0 = (viewport.top ?? 0) + MARGIN;
   const fitsRight = token.left + token.width + GAP + size.width <= viewport.width - MARGIN;
-  const fitsLeft = token.left - GAP - size.width >= MARGIN;
-  const fitsAbove = token.top - GAP - size.height >= MARGIN;
+  const fitsLeft = token.left - GAP - size.width >= x0;
+  const fitsAbove = token.top - GAP - size.height >= y0;
   const fitsBelow = token.top + token.height + GAP + size.height <= viewport.height - MARGIN;
   let actual = side;
   if ( side === "right" ) actual = fitsRight || !fitsLeft ? "right" : "left";
@@ -48,8 +51,8 @@ export function placeTooltip(token, size, viewport, side="right") {
     top = actual === "above" ? token.top - GAP - size.height : token.top + token.height + GAP;
   }
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  left = clamp(left, MARGIN, Math.max(MARGIN, viewport.width - size.width - MARGIN));
-  top = clamp(top, MARGIN, Math.max(MARGIN, viewport.height - size.height - MARGIN));
+  left = clamp(left, x0, Math.max(x0, viewport.width - size.width - MARGIN));
+  top = clamp(top, y0, Math.max(y0, viewport.height - size.height - MARGIN));
   return {left: Math.round(left), top: Math.round(top), side: actual};
 }
 
@@ -77,6 +80,8 @@ export function overlaps(a, b, air=BOX_GAP) {
  * @returns {{left: number, top: number, side: string}}
  */
 export function placeOnSide(token, size, viewport, side) {
+  const x0 = (viewport.left ?? 0) + MARGIN;
+  const y0 = (viewport.top ?? 0) + MARGIN;
   let left;
   let top;
   if ( (side === "right") || (side === "left") ) {
@@ -88,8 +93,8 @@ export function placeOnSide(token, size, viewport, side) {
     top = side === "above" ? token.top - GAP - size.height : token.top + token.height + GAP;
   }
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  left = clamp(left, MARGIN, Math.max(MARGIN, viewport.width - size.width - MARGIN));
-  top = clamp(top, MARGIN, Math.max(MARGIN, viewport.height - size.height - MARGIN));
+  left = clamp(left, x0, Math.max(x0, viewport.width - size.width - MARGIN));
+  top = clamp(top, y0, Math.max(y0, viewport.height - size.height - MARGIN));
   return {left: Math.round(left), top: Math.round(top), side};
 }
 
@@ -110,7 +115,7 @@ export function placeAvoiding(token, size, viewport, side, taken) {
   const usual = placeTooltip(token, size, viewport, side);
   const box = place => ({left: place.left, top: place.top, width: size.width, height: size.height});
   if ( !taken?.length || !taken.some(other => overlaps(box(usual), other)) ) return usual;
-  const inside = place => (place.left >= MARGIN) && (place.top >= MARGIN)
+  const inside = place => (place.left >= (viewport.left ?? 0) + MARGIN) && (place.top >= (viewport.top ?? 0) + MARGIN)
     && (place.left + size.width <= viewport.width - MARGIN) && (place.top + size.height <= viewport.height - MARGIN);
   const free = place => {
     const rect = box(place);

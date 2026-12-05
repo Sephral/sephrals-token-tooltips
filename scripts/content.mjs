@@ -85,7 +85,14 @@ function valueMarkup(row) {
       + `${row.text ? `<span class="stt-value">${esc(row.text)}</span>` : ""}`;
     case "icons": return `<span class="stt-effects">${row.items.map(item => `<span class="stt-effect">`
       + `${item.img ? `<img src="${esc(item.img)}" alt="">` : ""}<span>${esc(item.name)}</span></span>`).join("")}</span>`;
-    default: return `<span class="stt-value">${esc(row.text)}</span>`;
+    default: {
+      // A line that never breaks keeps its parts apart, so that the narrow preview of the field window can break it
+      // between two parts instead of inside one ("Geruchssinn" and "30 ft" on two lines)
+      if ( !row.nowrap ) return `<span class="stt-value">${esc(row.text)}</span>`;
+      const parts = String(row.text ?? "").split(", ");
+      return `<span class="stt-value">${parts.map((part, i) => `<span class="stt-part">${esc(part)}${i < parts.length - 1 ? "," : ""}</span>`)
+        .join(" ")}</span>`;
+    }
   }
 }
 

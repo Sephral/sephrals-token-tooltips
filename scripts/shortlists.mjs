@@ -1,7 +1,7 @@
 /**
  * Common values per preset for the GM's own fields: data paths the preset's fields do not show, grouped, each with its
  * format and a label. Pure data, checked against the actor data of dnd5e 5.3.3 and 6.0.6, PF2e 7.12.2 and 8.6.1,
- * SWADE 5.2.6 and 6.0.4 and Crucible 0.11.2.
+ * SWADE 5.2.6 and 6.0.4, Crucible 0.11.2 and Pathfinder 1e 11.11.
  *
  * A label is a translation key, a list of keys (the first one the game knows wins, so a key that one version of the
  * system renamed still finds a text) or {key, data} for a key of this module whose data may hold keys too. A label the
@@ -160,8 +160,28 @@ const CRUCIBLE = [
   entry("traits", "system.details.knowledge", "list", "SKILL.CATEGORY.KNOWLEDGE.label", "crucible.CONFIG.knowledge")
 ];
 
+/* -------------------------------------------- */
+/*  Pathfinder 1e (paths read in 11.11)         */
+/* -------------------------------------------- */
+
+const PF1_ABILITIES = [["str", "Str"], ["dex", "Dex"], ["con", "Con"], ["int", "Int"], ["wis", "Wis"], ["cha", "Cha"]];
+
+const PF1 = [
+  entry("often", "system.attributes.init.total", "modifier", "PF1.Initiative"),
+  entry("often", "system.attributes.bab.total", "modifier", "PF1.BAB"),
+  entry("often", "system.attributes.cmb.total", "modifier", "PF1.CMB"),
+  entry("often", "system.attributes.sr.total", "number", "PF1.SpellResistance"),
+  entry("resources", "system.attributes.energyDrain", "number", "PF1.NegativeLevels"),
+  entry("defenses", "system.traits.di.names", "list", "PF1.ImmunityPlural"),
+  entry("defenses", "system.traits.regen", "text", "PF1.Regeneration"),
+  entry("defenses", "system.traits.fastHealing", "text", "PF1.FastHealing"),
+  ...PF1_ABILITIES.map(([key, name]) => entry("abilities", `system.abilities.${key}.total`, "number", `PF1.Ability${name}`)),
+  entry("progression", "system.attributes.hd.total", "number", "PF1.HitDie"),
+  entry("traits", "system.details.alignment", "text", "PF1.Alignment", "pf1.config.alignments")
+];
+
 /** The shortlists by preset id. Systems without a preset have none: their GM picks from the full list. */
-export const SHORTLISTS = {dnd5e: DND5E, pf2e: PF2E, swade: SWADE, crucible: CRUCIBLE, generic: []};
+export const SHORTLISTS = {dnd5e: DND5E, pf2e: PF2E, swade: SWADE, crucible: CRUCIBLE, pf1: PF1, generic: []};
 
 /**
  * The shortlist of a preset.

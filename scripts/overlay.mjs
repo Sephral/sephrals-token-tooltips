@@ -216,11 +216,56 @@ function position(element, token, anchor=null, taken=null) {
     return;
   }
   const size = sizeOf(element);
-  const {left, top, side} = placeAvoiding(rect, size, viewport, setting("position"), taken);
+  // The interface stands over the map: keep inside its free part and clear of the bars on it, like of pinned tooltips
+  const ui = interfaceLayout(viewport);
+  const avoid = anchor ? taken : [...(taken ?? []), ...ui.boxes];
+  const {left, top, side} = placeAvoiding(rect, size, ui.area, setting("position"), avoid);
   // A transform moves the tooltip without a new layout of the page (many move at once while the view pans)
   element.style.transform = `translate(${left}px, ${top}px)`;
   element.dataset.side = side;
   boxes.set(element, {left, top, width: size.width, height: size.height});
+}
+
+/**
+ * The part of the window a tooltip may use: the interface draws over the canvas layer, so the tooltip keeps clear of the
+ * scene controls on the left and the sidebar on the right (also its column of tabs when it is collapsed).
+ * @param {{width: number, height: number}} viewport
+ * @returns {{left: number, top: number, width: number, height: number}}
+ */
+function freeArea(viewport) {
+  const area = {left: 0, top: 0, width: viewport.width, height: viewport.height};
+  const controls = document.getElementById("scene-controls")?.getBoundingClientRect();
+  if ( controls?.width && (controls.right < viewport.width / 2) ) area.left = Math.round(controls.right);
+  const sidebar = document.getElementById("sidebar")?.getBoundingClientRect();
+  if ( sidebar?.width && (sidebar.left > viewport.width / 2) ) area.width = Math.round(sidebar.left);
+  return area;
+}
+
+/** Bars of the interface over the map, away from the columns at the sides: macro bar, players, chat input, scene tabs. */
+const OBSTACLES = ["#hotbar", "#players", "#chat-message", "#scene-navigation-active", "#scene-navigation-viewed"];
+
+/** The free area and the bars, measured at most four times a second (many tooltips move at once while the view pans). */
+let layout = {at: -Infinity, width: 0, height: 0, area: null, boxes: []};
+
+/**
+ * The free part of the window and the bars a tooltip keeps clear of.
+ * @param {{width: number, height: number}} viewport
+ * @returns {{area: object, boxes: object[]}}
+ */
+function interfaceLayout(viewport) {
+  const now = performance.now();
+  if ( layout.area && (now - layout.at < 250) && (layout.width === viewport.width) && (layout.height === viewport.height) ) return layout;
+  const list = [];
+  for ( const selector of OBSTACLES ) {
+    for ( const element of document.querySelectorAll(selector) ) {
+      const r = element.getBoundingClientRect();
+      // Containers as high as most of the window are layout, not a bar
+      if ( !r.width || !r.height || (r.height > viewport.height * 0.6) ) continue;
+      list.push({left: r.left, top: r.top, width: r.width, height: r.height});
+    }
+  }
+  layout = {at: now, width: viewport.width, height: viewport.height, area: freeArea(viewport), boxes: list};
+  return layout;
 }
 
 /** Where each tooltip was put last, so that later ones can keep clear of the pinned ones. */

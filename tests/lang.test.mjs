@@ -75,6 +75,10 @@ test("every key used by scripts, templates and presets exists", async () => {
   for ( const key of ["walk", "fly", "hover", "swim", "climb", "burrow"] ) used.add(`STT.Move.${key}`);
   for ( const key of CUSTOM_FORMATS ) used.add(`STT.Type.${key}`);
   for ( const key of ["darkvision", "blindsight", "tremorsense", "truesight"] ) used.add(`STT.Sense.${key}`);
+  // Pathfinder 1e: senses, fly maneuverability and the parts of a defense line
+  for ( const key of ["lowLight", "blindsense", "trueSeeing", "lifesense", "scent"] ) used.add(`STT.Sense.${key}`);
+  for ( const key of ["clumsy", "poor", "average", "good", "perfect"] ) used.add(`STT.Move.maneuver.${key}`);
+  for ( const key of ["touch", "flatFooted"] ) used.add(`STT.Defense.${key}`);
   for ( const key of GROUPS ) used.add(`STT.Group.${key}`);
   for ( const key of used ) if ( key.endsWith(".") ) used.delete(key);
   const missing = [...used].filter(key => !enKeys.has(key));

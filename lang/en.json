@@ -143,7 +143,8 @@
       "projectfu": "Project FU",
       "shadowrun6-eden": "Shadowrun 6th Edition",
       "dolmenwood": "Dolmenwood",
-      "rqg": "RuneQuest: Roleplaying in Glorantha"
+      "rqg": "RuneQuest: Roleplaying in Glorantha",
+      "pf1": "Pathfinder 1e"
     },
     "Choice": {
       "gm": "GM only",
@@ -172,7 +173,8 @@
       "senses": "Senses",
       "distance": "Distance",
       "elevation": "Elevation",
-      "hitchance": "Hit chance"
+      "hitchance": "Hit chance",
+      "defenses": "Defense values"
     },
     "Disposition": {
       "party": "Party member",
@@ -254,7 +256,9 @@
       "stunMonitor": "Stun monitor",
       "edge": "Edge",
       "defenseRating": "Defense rating",
-      "hitChance": "Hit chance"
+      "hitChance": "Hit chance",
+      "nonlethal": "Nonlethal",
+      "cmd": "CMD"
     },
     "Health": {
       "unhurt": "Unhurt",
@@ -269,13 +273,29 @@
       "hover": "fly (hover)",
       "swim": "swim",
       "climb": "climb",
-      "burrow": "burrow"
+      "burrow": "burrow",
+      "maneuver": {
+        "clumsy": "clumsy",
+        "poor": "poor",
+        "average": "average",
+        "good": "good",
+        "perfect": "perfect"
+      }
     },
     "Sense": {
       "darkvision": "darkvision",
       "blindsight": "blindsight",
       "tremorsense": "tremorsense",
-      "truesight": "truesight"
+      "truesight": "truesight",
+      "lowLight": "low-light vision",
+      "blindsense": "blindsense",
+      "trueSeeing": "true seeing",
+      "lifesense": "lifesense",
+      "scent": "scent"
+    },
+    "Defense": {
+      "touch": "touch",
+      "flatFooted": "flat-footed"
     },
     "Value": {
       "yes": "Yes"

@@ -143,7 +143,8 @@
       "projectfu": "Project FU",
       "shadowrun6-eden": "Shadowrun 6. Edition",
       "dolmenwood": "Dolmenwood",
-      "rqg": "RuneQuest: Roleplaying in Glorantha"
+      "rqg": "RuneQuest: Roleplaying in Glorantha",
+      "pf1": "Pathfinder 1e"
     },
     "Choice": {
       "gm": "Nur SL",
@@ -172,7 +173,8 @@
       "senses": "Sinne",
       "distance": "Entfernung",
       "elevation": "Höhe",
-      "hitchance": "Trefferchance"
+      "hitchance": "Trefferchance",
+      "defenses": "Verteidigungswerte"
     },
     "Disposition": {
       "party": "Gruppenmitglied",
@@ -254,7 +256,9 @@
       "stunMonitor": "Betäubungsmonitor",
       "edge": "Edge",
       "defenseRating": "Verteidigungswert",
-      "hitChance": "Trefferchance"
+      "hitChance": "Trefferchance",
+      "nonlethal": "Nichttödlich",
+      "cmd": "KMV"
     },
     "Health": {
       "unhurt": "Unverletzt",
@@ -269,13 +273,29 @@
       "hover": "fliegen (schweben)",
       "swim": "schwimmen",
       "climb": "klettern",
-      "burrow": "graben"
+      "burrow": "graben",
+      "maneuver": {
+        "clumsy": "unbeholfen",
+        "poor": "ausreichend",
+        "average": "durchschnittlich",
+        "good": "gut",
+        "perfect": "perfekt"
+      }
     },
     "Sense": {
       "darkvision": "Dunkelsicht",
       "blindsight": "Blindsicht",
       "tremorsense": "Erschütterungssinn",
-      "truesight": "Wahre Sicht"
+      "truesight": "Wahre Sicht",
+      "lowLight": "Dämmersicht",
+      "blindsense": "Blindgespür",
+      "trueSeeing": "Wahrer Blick",
+      "lifesense": "Lebensgespür",
+      "scent": "Geruchssinn"
+    },
+    "Defense": {
+      "touch": "Berührung",
+      "flatFooted": "AdfF"
     },
     "Value": {
       "yes": "Ja"

@@ -42,6 +42,8 @@ export const SOURCES = {
   // Systems that float texts of their own which this module cannot read as an amount: it leaves them alone (leave)
   daggerheart: {field: "hp", worse: "up", own: null, leave: true},
   projectfu: {field: "hp", own: null, leave: true},
+  // Pathfinder 1e floats changes with the name of the pool (hit points, temporary, nonlethal) to whom its health setting allows
+  pf1: {field: "hp", temp: "system.attributes.hp.temp", own: null, leave: true},
   // Systems whose code floats nothing (checked in their releases): the module floats the hit points
   CoC7: {field: "hp", own: null},
   "shadowrun6-eden": {field: "physical", own: null},
