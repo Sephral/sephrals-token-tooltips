@@ -51,6 +51,10 @@ test("pf1: armor class with touch and flat-footed on one line, the way a stat bl
   const labels = {touch: "touch", flatFooted: "flat-footed"};
   assert.deepEqual(formatDefenses(pf1ArmorClass({actor}), t => labels[t]), {kind: "text", text: "16, touch 13, flat-footed 14", nowrap: true});
   assert.deepEqual(pf1Cmd({actor}), [{type: "normal", value: 12}, {type: "flatFooted", value: 10}]);
+  const short = {"short.touch": "T", "short.flatFooted": "FF"};
+  assert.deepEqual(formatDefenses(pf1ArmorClass({actor}), t => short[t], "short"), {kind: "text", text: "16 (T 13, FF 14)", nowrap: true});
+  assert.equal(formatDefenses(pf1Cmd({actor}), t => short[t], "short").text, "12 (FF 10)");
+  assert.equal(formatDefenses([{type: "normal", value: 9}], t => t, "short").text, "9");
   // Only the normal value: a plain number that may wrap like any other
   assert.deepEqual(formatDefenses([{type: "normal", value: 9}], t => t), {kind: "text", text: "9", nowrap: false});
   // No normal total, no line (a trap or a haunt)
@@ -123,7 +127,8 @@ test("pf1: the GM sees the default rows, AC on one line that may not break", () 
   const rows = buildRows(fields, {viewer: {isGM: true, isOwner: true, disposition: -1},
     read: f => (f.read ? f.read({actor, token: {}, env}) : getPath(actor, f.path)), t: key => key.split(".").pop()}).rows;
   const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-  assert.equal(byId.ac.text, "16, touch 13, flatFooted 14");
+  // Short by default, the others in brackets
+  assert.equal(byId.ac.text, "16 (touch 13, flatFooted 14)");
   assert.equal(byId.ac.nowrap, true);
   assert.equal(byId.speed.text, "30 ft, swim 20 ft");
   assert.equal(byId.cr.text, "1/3");

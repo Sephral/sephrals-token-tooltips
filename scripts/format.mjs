@@ -133,16 +133,21 @@ export function formatMovement(speeds, labelOf) {
 }
 
 /**
- * Totals of one defense as one line, the way a stat block lists them: the first without a name, the others with
- * theirs ("18, touch 12, flat-footed 16"). The line does not break, the tooltip may grow a little for it.
+ * Totals of one defense as one line: the first without a name, the others with theirs. Spelled out the way a stat block
+ * lists them ("18, touch 12, flat-footed 16"), short with the others in brackets ("18 (T 12, FF 16)"). The line does not
+ * break, the tooltip may grow a little for it.
  * @param {Array<{type: string, value: number}>} parts
- * @param {Function} labelOf   Label for a part
+ * @param {Function} labelOf   Label for a part, and for "short.<type>"
+ * @param {"long"|"short"} [display="long"]
  * @returns {object|null}
  */
-export function formatDefenses(parts, labelOf) {
+export function formatDefenses(parts, labelOf, display="long") {
   const list = (Array.isArray(parts) ? parts : []).filter(p => toNumber(p?.value) !== null);
   if ( !list.length ) return null;
-  const text = list.map((p, i) => (i === 0 ? String(toNumber(p.value)) : `${labelOf(p.type)} ${toNumber(p.value)}`)).join(", ");
+  const [first, ...rest] = list;
+  const text = (display === "short")
+    ? `${toNumber(first.value)}${rest.length ? ` (${rest.map(p => `${labelOf(`short.${p.type}`)} ${toNumber(p.value)}`).join(", ")})` : ""}`
+    : list.map((p, i) => (i === 0 ? String(toNumber(p.value)) : `${labelOf(p.type)} ${toNumber(p.value)}`)).join(", ");
   return {kind: "text", text, nowrap: list.length > 1};
 }
 
@@ -249,7 +254,7 @@ export function formatValue(field, value, form, t) {
     case "count": return formatCount(value, form);
     case "movement": return formatMovement(value, labelOf("Move"));
     case "senses": return formatMovement(value, labelOf("Sense"));
-    case "defenses": return formatDefenses(value, labelOf("Defense"));
+    case "defenses": return formatDefenses(value, labelOf("Defense"), field.config?.display === "long" ? "long" : "short");
     case "effects": return formatEffects(value);
     case "cr": {
       const text = formatCr(value);

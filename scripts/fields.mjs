@@ -10,6 +10,9 @@ import {AUDIENCES, FORM_KEYS, FORMS} from "./visibility.mjs";
 /** How a resource is shown to those who see it exactly. */
 export const DISPLAYS = ["both", "bar", "number"];
 
+/** How the values of a defense line read: short like "18 (T 12, FF 16)" or with the names spelled out. */
+export const DEFENSE_DISPLAYS = ["short", "long"];
+
 /** The configuration a field gets when it brings none. */
 export const FALLBACK = {enabled: true, audience: "owner", display: "both",
   forms: {party: "exact", friendly: "exact", neutral: "hidden", hostile: "hidden", secret: "hidden"}};
@@ -33,7 +36,7 @@ export function normalizeConfig(raw, defaults=FALLBACK) {
     enabled: typeof raw?.enabled === "boolean" ? raw.enabled : base.enabled,
     audience: AUDIENCES.includes(raw?.audience) ? raw.audience : base.audience,
     forms,
-    display: DISPLAYS.includes(raw?.display) ? raw.display : base.display
+    display: [...DISPLAYS, ...DEFENSE_DISPLAYS].includes(raw?.display) ? raw.display : base.display
   };
 }
 

@@ -155,7 +155,9 @@
       "hidden": "Hidden",
       "both": "Bar and numbers",
       "bar": "Bar",
-      "number": "Numbers"
+      "number": "Numbers",
+      "short": "Short",
+      "long": "Spelled out"
     },
     "Type": {
       "name": "Name",
@@ -295,7 +297,11 @@
     },
     "Defense": {
       "touch": "touch",
-      "flatFooted": "flat-footed"
+      "flatFooted": "flat-footed",
+      "short": {
+        "touch": "T",
+        "flatFooted": "FF"
+      }
     },
     "Value": {
       "yes": "Yes"

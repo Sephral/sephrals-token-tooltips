@@ -7,7 +7,7 @@
 
 import {MODULE_ID, TEMPLATES, addSettingsGear, esc, fieldLabel, isShown, setting, t} from "./config.mjs";
 import {tooltipData, tooltipMarkup} from "./content.mjs";
-import {DISPLAYS, customDefinition, fieldsFor, moveField, newCustomId, sanitizeCustom, toStored} from "./fields.mjs";
+import {DEFENSE_DISPLAYS, DISPLAYS, customDefinition, fieldsFor, moveField, newCustomId, sanitizeCustom, toStored} from "./fields.mjs";
 import {MODES, buildExport, changeDetails, exportName, parseImport, planImport} from "./transfer.mjs";
 import {describable, formatValue} from "./format.mjs";
 import {entryLabel, flattenPaths, groupEntries, normalizePath, previewValue, searchEntries, shortlistFor, suggestLabel,
@@ -90,7 +90,10 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     const last = this.#fields.length - 1;
     const fields = this.#fields.map((field, index) => {
       const forms = describable(field) ? FORMS : FORMS.filter(f => f !== "descriptive");
-      const hasDisplay = ["resource", "bar"].includes(field.type);
+      const defense = field.type === "defenses";
+      const hasDisplay = defense || ["resource", "bar"].includes(field.type);
+      // A defense line is short unless the GM chose the spelled out names
+      const config = defense ? {...field.config, display: field.config.display === "long" ? "long" : "short"} : field.config;
       return {
         id: field.id,
         label: fieldLabel(field),
@@ -104,13 +107,13 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
           const key = CONFIG.Actor?.typeLabels?.[type];
           return key ? game.i18n.localize(key) : type;
         }).join(", "),
-        config: field.config,
+        config,
         everyone: field.config.audience === "everyone",
         audienceChoices: choices(AUDIENCES),
         formChoices: choices(forms),
         forms: FORM_KEYS.map(key => ({key, value: field.config.forms[key], label: t(`STT.Disposition.${key}`)})),
         hasDisplay,
-        displayChoices: choices(DISPLAYS),
+        displayChoices: choices(defense ? DEFENSE_DISPLAYS : DISPLAYS),
         first: index === 0,
         last: index === last
       };

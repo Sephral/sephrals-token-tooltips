@@ -155,7 +155,9 @@
       "hidden": "Verborgen",
       "both": "Leiste und Zahlen",
       "bar": "Leiste",
-      "number": "Zahlen"
+      "number": "Zahlen",
+      "short": "Kurz",
+      "long": "Ausgeschrieben"
     },
     "Type": {
       "name": "Name",
@@ -277,7 +279,7 @@
       "maneuver": {
         "clumsy": "unbeholfen",
         "poor": "ausreichend",
-        "average": "durchschnittlich",
+        "average": "durchschn.",
         "good": "gut",
         "perfect": "perfekt"
       }
@@ -295,7 +297,11 @@
     },
     "Defense": {
       "touch": "Berührung",
-      "flatFooted": "AdfF"
+      "flatFooted": "AdfF",
+      "short": {
+        "touch": "Ber.",
+        "flatFooted": "AdfF"
+      }
     },
     "Value": {
       "yes": "Ja"

@@ -38,7 +38,7 @@ Some values are often needed in play but not at every table. They are part of th
 
 The presets of Daggerheart, Call of Cthulhu 7th Edition, Shadowdark, Project FU, Shadowrun 6th Edition, Dolmenwood and RuneQuest were written from the data models of the system releases listed under [Compatibility](#compatibility). Daggerheart counts hit points and stress as marked boxes, so a higher value is worse, and the health word follows the unmarked share.
 
-Pathfinder 1e lists its values like a stat block: AC 18, touch 12, flat footed 16 and every speed in one line, modes of 0 left out. Distances follow the units of the world (feet or meters, as the system converts them), and a challenge rating of a third reads 1/3. The system floats its own health changes, so floating numbers leave them alone. The preset was tested with Pathfinder 1e 11.11, which runs on Foundry 12 and 13.
+Pathfinder 1e shows armor class and CMD short in one line, 18 (T 12, FF 16), or spelled out like a stat block (18, touch 12, flat footed 16) when the GM picks *Spelled out* under *Look*. Every speed stands in one line, modes of 0 left out. Distances follow the units of the world (feet or meters, as the system converts them), and a challenge rating of a third reads 1/3. The system floats its own health changes, so floating numbers leave them alone. The preset was tested with Pathfinder 1e 11.11, which runs on Foundry 12 and 13.
 
 Several speeds, senses or defense values stay on one line: the tooltip grows a little for them instead of breaking a value in two. Tooltips keep clear of the scene controls and the sidebar.
 

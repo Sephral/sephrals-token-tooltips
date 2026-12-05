@@ -790,7 +790,7 @@ const PF1 = {
     {id: "nonlethal", type: "number", label: "STT.Field.nonlethal", icon: "fa-solid fa-hand-fist",
       read: positiveAt("system.attributes.hp.nonlethal"), defaults: defaults("owner", NONE)},
     {id: "ac", type: "defenses", label: "STT.Field.ac", icon: "fa-solid fa-shield-halved", path: "system.attributes.ac",
-      read: pf1ArmorClass, defaults: defaults("owner", NONE)},
+      read: pf1ArmorClass, defaults: defaults("owner", NONE, true, "short")},
     {id: "speed", type: "movement", label: "STT.Field.speed", icon: "fa-solid fa-person-running",
       read: pf1Speeds, defaults: defaults("everyone", EXACT)},
     {id: "level", type: "number", label: "STT.Field.level", icon: "fa-solid fa-star", actorTypes: ["character"],
@@ -799,7 +799,7 @@ const PF1 = {
       path: "system.details.cr.total", defaults: defaults("gm", NONE)},
     // Often needed in play, off until the GM ticks them
     {id: "cmd", type: "defenses", label: "STT.Field.cmd", icon: "fa-solid fa-hand-back-fist", path: "system.attributes.cmd",
-      read: pf1Cmd, defaults: defaults("owner", NONE, false)},
+      read: pf1Cmd, defaults: defaults("owner", NONE, false, "short")},
     {id: "fortitude", type: "modifier", label: "STT.Field.fortitude", icon: "fa-solid fa-dumbbell",
       path: "system.attributes.savingThrows.fort.total", read: pf1Modifier("system.attributes.savingThrows.fort.total"),
       defaults: defaults("owner", NONE, false)},
