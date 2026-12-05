@@ -1,4 +1,4 @@
-import {MODULE_ID, TESTED_VERSIONS, setting} from "./config.mjs";
+import {MODULE_ID, TESTED_VERSIONS, openSettings, setting} from "./config.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
@@ -6,11 +6,12 @@ import {openFields, refreshPreview} from "./fields-app.mjs";
 import {registerFloaters} from "./floaters.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
 import {applyModuleLanguage} from "./language.mjs";
-import {clear, concerns, concernsOrigin, followsOrigin, onCombatTurn, onDestroyToken, onHoverToken, onKey, onRefreshToken,
+import {clear, clearAll, concerns, concernsOrigin, followsOrigin, onCombatTurn, onDestroyToken, onHoverToken, onKey, onPinKey, onRefreshToken,
   onRenderTracker, refresh, reposition, watchPointer} from "./overlay.mjs";
 import {currentFields, registerField, registeredFields} from "./registry.mjs";
 import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {changeLanguage, registerSettings} from "./settings.mjs";
+import {registerTips} from "./tips.mjs";
 import {registerUsage} from "./usage.mjs";
 
 Hooks.once("init", () => {
@@ -20,6 +21,7 @@ Hooks.once("init", () => {
     redraw,
     fields: () => {
       clear();
+      refresh();
       refreshPreview();
     },
     openFields
@@ -27,7 +29,7 @@ Hooks.once("init", () => {
   // Counted only on the active GM's client, like every Sephral module
   registerUsage(MODULE_ID, {
     features: ["tooltipSession", "showAllHeld", "showAllToggled", "turnTooltips", "fieldsSaved", "customField", "floaterShown", "floaterRules", "distanceShown",
-      "trackerTooltip", "fieldsExported", "fieldsImported", "hitChanceShown"],
+      "trackerTooltip", "fieldsExported", "fieldsImported", "hitChanceShown", "tooltipPinned", "pinsSeveral", "pinUnpinClick"],
     settings: ["theme", "enabled", "position", "size", "respectNames", "floaters", "showAllMode", "turnTooltips"]
   });
   game.keybindings.register(MODULE_ID, "showAll", {
@@ -44,13 +46,21 @@ Hooks.once("init", () => {
     },
     precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL
   });
+  game.keybindings.register(MODULE_ID, "pin", {
+    name: "STT.Keys.pin",
+    hint: "STT.Keys.pinHint",
+    editable: [{key: "KeyP"}],
+    onDown: () => onPinKey(),
+    precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL
+  });
+  registerTips(MODULE_ID, tips());
   registerDebug();
 
   Hooks.on("hoverToken", onHoverToken);
   Hooks.on("refreshToken", onRefreshToken);
   Hooks.on("destroyToken", onDestroyToken);
   Hooks.on("canvasPan", reposition);
-  Hooks.on("canvasTearDown", clear);
+  Hooks.on("canvasTearDown", clearAll);
   Hooks.on("updateCombat", onCombatTurn);
   Hooks.on("renderTokenHUD", clear);
   Hooks.on("renderCombatTracker", onRenderTracker);
@@ -90,6 +100,22 @@ Hooks.once("init", () => {
   };
 });
 
+/**
+ * The "Did you know?" tips: features that are useful and little used (usage data), shown in the field window.
+ * @returns {object[]}
+ */
+function tips() {
+  return [
+    {key: "tooltipPinned", text: "STT.Tips.pin", available: () => setting("enabled")},
+    {key: "showAllHeld", text: "STT.Tips.showAll", available: () => setting("enabled")},
+    {key: "trackerTooltip", text: "STT.Tips.tracker", available: () => setting("enabled") && setting("trackerTooltip")},
+    {key: "turnTooltips", text: "STT.Tips.turn", gm: true, player: false, show: () => openSettings(),
+      used: () => setting("turnTooltips")},
+    {key: "customField", text: "STT.Tips.customField", player: false, highlight: "[data-action=togglePicker]"},
+    {key: "fieldsExported", text: "STT.Tips.transfer", player: false, highlight: "[data-action=exportFields]"}
+  ];
+}
+
 /** Applying a fixed module language loads its file; the rest of "ready" waits for it. */
 let languageReady = Promise.resolve();
 
@@ -128,5 +154,6 @@ function changed(actor, tokenId=null) {
 /** Redraw after a setting changed: the tooltips build anew on the next hover. */
 function redraw() {
   clear();
+  refresh();
   refreshPreview();
 }

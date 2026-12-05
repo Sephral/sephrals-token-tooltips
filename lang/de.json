@@ -72,7 +72,9 @@
     "Keys": {
       "showAll": "Alle Tooltips zeigen",
       "showAllHint": "Halte die Taste gedrückt, um die Tooltips aller sichtbaren Token zu zeigen, oder drücke sie einmal zum Einschalten und noch einmal zum Ausschalten, siehe die Einstellung Alle Tooltips zeigen.",
-      "indicator": "Alle Tooltips sind an. Drücke die Taste noch einmal, um sie auszuschalten."
+      "indicator": "Alle Tooltips sind an. Drücke die Taste noch einmal, um sie auszuschalten.",
+      "pin": "Tooltip anpinnen",
+      "pinHint": "Drücke die Taste, während der Mauszeiger auf einem Token ist, dann bleibt sein Tooltip offen. Drücke sie noch einmal auf dem Token oder klicke auf die Nadel, um ihn zu lösen. Der Tooltip folgt dem Token und bleibt aktuell."
     },
     "Fields": {
       "title": "Felder der Tooltips",
@@ -395,7 +397,10 @@
       "HitChanceGm": "Trefferchance als SL",
       "HitChancePlayer": "Trefferchance als Spieler",
       "HitChanceNote": "Ari greift mit dem Langschwert an. Die SL sieht die genaue Chance gegen alle.",
-      "HitChancePlayerNote": "Ari greift mit dem Langschwert an. Ein Spieler sieht die genaue Chance gegen Freunde und ein Wort gegen feindliche Figuren."
+      "HitChancePlayerNote": "Ari greift mit dem Langschwert an. Ein Spieler sieht die genaue Chance gegen Freunde und ein Wort gegen feindliche Figuren.",
+      "Pinned": "Angepinnte Tooltips",
+      "PinnedNote": "Angepinnte Tooltips bleiben neben ihrem Token, folgen ihm und zeigen immer die aktuellen Werte. Mit der Nadel löst du sie.",
+      "Tips": "Tipps (Wusstest du?)"
     },
     "HitChance": {
       "veryLikely": "Sehr wahrscheinlich",
@@ -404,6 +409,18 @@
       "unlikely": "Unwahrscheinlich",
       "veryUnlikely": "Kaum",
       "crit": "Krit {value}"
+    },
+    "Pin": {
+      "unpin": "Lösen",
+      "full": "Zwölf Tooltips sind schon angepinnt. Löse zuerst einen."
+    },
+    "Tips": {
+      "pin": "Zeig auf einen Token und drücke P, dann bleibt sein Tooltip offen. Mit P oder einem Klick auf die Nadel löst du ihn wieder.",
+      "showAll": "Halte Alt, dann zeigen alle sichtbaren Token ihren Tooltip auf einmal. Die Taste änderst du in den Tasteneinstellungen von Foundry.",
+      "tracker": "Halte den Mauszeiger auf einen Namen im Kampf-Tracker, dann siehst du den Tooltip dieses Kämpfers neben der Liste.",
+      "turn": "Schalte die Tooltips zu Beginn eines Zuges ein, dann siehst du bei jedem neuen Zug kurz die Werte von allen.",
+      "customField": "Füge einen eigenen Wert aus einem Datenpfad hinzu: Öffne hier die Liste der Werte und wähle den gewünschten.",
+      "transfer": "Exportiere deine Tooltip-Felder als Datei und importiere sie in einer anderen Welt."
     }
   }
 }

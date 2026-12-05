@@ -100,7 +100,23 @@ export function tooltipMarkup(data) {
     const icon = row.icon ? `<i class="${esc(row.icon)}" inert></i>` : "";
     const label = row.kind === "icons" ? "" : `<span class="stt-label">${icon}${esc(row.label)}</span>`;
     return `<div class="stt-row" data-field="${esc(row.id)}" data-kind="${esc(row.kind)}"`
-      + `${row.tone ? ` data-tone="${esc(row.tone)}"` : ""}>${label}${valueMarkup(row)}</div>`;
+      + `${row.tone ? ` data-tone="${esc(row.tone)}"` : ""}${row.nowrap ? " data-nowrap" : ""}>${label}${valueMarkup(row)}</div>`;
   }).join("");
   return `${name}${rows ? `<div class="stt-rows">${rows}</div>` : ""}`;
+}
+
+/**
+ * The pin of a pinned tooltip: a small button that unpins it.
+ * @returns {HTMLButtonElement}
+ */
+export function pinButton() {
+  const label = t("STT.Pin.unpin");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "stt-pin";
+  button.setAttribute("aria-label", label);
+  button.dataset.tooltip = label;
+  button.dataset.tooltipDirection = "UP";
+  button.innerHTML = `<i class="fa-solid fa-thumbtack" inert></i>`;
+  return button;
 }

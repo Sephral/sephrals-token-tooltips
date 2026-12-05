@@ -72,7 +72,9 @@
     "Keys": {
       "showAll": "Show all tooltips",
       "showAllHint": "Hold the key to show every visible token's tooltip, or press it once to switch them on and again to switch them off, see the setting Show all tooltips.",
-      "indicator": "All tooltips are on. Press the key again to switch them off."
+      "indicator": "All tooltips are on. Press the key again to switch them off.",
+      "pin": "Pin a tooltip",
+      "pinHint": "Press the key while the pointer is on a token to keep its tooltip open. Press it again on the token, or click the pin, to let it go. The tooltip follows the token and stays up to date."
     },
     "Fields": {
       "title": "Tooltip fields",
@@ -395,7 +397,10 @@
       "HitChanceGm": "Hit chance as GM",
       "HitChancePlayer": "Hit chance as a player",
       "HitChanceNote": "Ari attacks with the longsword. The GM sees the exact chance against everyone.",
-      "HitChancePlayerNote": "Ari attacks with the longsword. A player sees the exact chance against friends and a word against hostile tokens."
+      "HitChancePlayerNote": "Ari attacks with the longsword. A player sees the exact chance against friends and a word against hostile tokens.",
+      "Pinned": "Pinned tooltips",
+      "PinnedNote": "Pinned tooltips stay next to their token, follow it and keep their values up to date. The pin lets go.",
+      "Tips": "Tips (Did you know?)"
     },
     "HitChance": {
       "veryLikely": "Very likely",
@@ -404,6 +409,18 @@
       "unlikely": "Unlikely",
       "veryUnlikely": "Very unlikely",
       "crit": "crit {value}"
+    },
+    "Pin": {
+      "unpin": "Unpin",
+      "full": "Twelve tooltips are pinned already. Unpin one first."
+    },
+    "Tips": {
+      "pin": "Point at a token and press P to keep its tooltip open. Press P again or click the pin to let it go.",
+      "showAll": "Hold Alt to see the tooltips of all visible tokens at once. You can change the key in Foundry's key settings.",
+      "tracker": "Rest the pointer on a name in the combat tracker to see the tooltip of that combatant beside the list.",
+      "turn": "Switch on tooltips at the start of a turn and every new turn shows everyone's values for a few seconds.",
+      "customField": "Add your own value from a data path: open the list of values here and pick the one you want to see.",
+      "transfer": "Export your tooltip fields as a file and import them in another world."
     }
   }
 }

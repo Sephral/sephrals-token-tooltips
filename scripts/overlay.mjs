@@ -4,11 +4,13 @@
  * or the token changes.
  */
 
-import {MODULE_ID, setting} from "./config.mjs";
-import {tooltipData, tooltipMarkup} from "./content.mjs";
-import {onScreen, placeTooltip} from "./placement.mjs";
+import {MODULE_ID, setting, t} from "./config.mjs";
+import {pinButton, tooltipData, tooltipMarkup} from "./content.mjs";
+import {onScreen, placeAvoiding} from "./placement.mjs";
+import {pinFeature, pinTarget, togglePin} from "./pins.mjs";
 import {applyKey, featureOf, idleState, isTurnChange, turnDuration, wantsAll} from "./showall.mjs";
 import {currentFields} from "./registry.mjs";
+import {tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 
 /** The layer that holds every tooltip. */
@@ -20,12 +22,15 @@ const hovered = {tokenId: null, element: null, timer: null};
 /** Tooltips while the key is held, by token id. */
 const all = new Map();
 
+/** Pinned tooltips by token id: they stay next to their token until they are unpinned (see pins.mjs). */
+const pins = new Map();
+
 /** A mouse button is down on the canvas (dragging, measuring, selecting): no tooltips meanwhile. */
 let pressed = false;
 
 /** Counted once per session (usage statistics). */
 const counted = {shown: false, showAllHeld: false, showAllToggled: false, turnTooltips: false, distance: false,
-  tracker: false, hitChance: false};
+  tracker: false, hitChance: false, tooltipPinned: false, pinsSeveral: false, pinClick: false};
 
 /** The fields that read from the user's own token: their tooltips follow the selection and the moves of that token. */
 let originUsed = false;
@@ -72,6 +77,8 @@ function ensureLayer() {
   layer = document.createElement("div");
   layer.id = "stt-layer";
   layer.setAttribute("aria-hidden", "true");
+  // The layer lets every click through to the canvas, only the pin of a pinned tooltip takes one
+  layer.addEventListener("click", onLayerClick);
   document.body.append(layer);
   return layer;
 }
@@ -176,7 +183,7 @@ function fill(element, token, fields, {place=true, anchor=null}={}) {
   element.innerHTML = tooltipMarkup(data);
   element.hidden = false;
   sizes.delete(element);
-  if ( place ) position(element, token, anchor);
+  if ( place ) position(element, token, anchor, anchor ? null : pinnedBoxes());
   return true;
 }
 
@@ -199,17 +206,52 @@ function sizeOf(element) {
  * @param {HTMLElement} element
  * @param {Token} token
  */
-function position(element, token, anchor=null) {
+function position(element, token, anchor=null, taken=null) {
   const rect = anchor ? anchor() : screenRect(token);
   const viewport = {width: window.innerWidth, height: window.innerHeight};
   const offscreen = !onScreen(rect, viewport);
   element.classList.toggle("stt-offscreen", offscreen);
-  if ( offscreen ) return;
+  if ( offscreen ) {
+    boxes.delete(element);
+    return;
+  }
   const size = sizeOf(element);
-  const {left, top, side} = placeTooltip(rect, size, viewport, setting("position"));
+  const {left, top, side} = placeAvoiding(rect, size, viewport, setting("position"), taken);
   // A transform moves the tooltip without a new layout of the page (many move at once while the view pans)
   element.style.transform = `translate(${left}px, ${top}px)`;
   element.dataset.side = side;
+  boxes.set(element, {left, top, width: size.width, height: size.height});
+}
+
+/** Where each tooltip was put last, so that later ones can keep clear of the pinned ones. */
+const boxes = new WeakMap();
+
+/**
+ * The boxes of the pinned tooltips that are on the screen.
+ * @returns {object[]}
+ */
+function pinnedBoxes() {
+  const list = [];
+  for ( const element of pins.values() ) {
+    const box = !element.hidden && !element.classList.contains("stt-offscreen") ? boxes.get(element) : null;
+    if ( box ) list.push(box);
+  }
+  return list;
+}
+
+/**
+ * Put all pinned tooltips next to their tokens, in the order they were pinned. A later one that would cover an earlier
+ * one moves to another side of its token (see placeAvoiding).
+ */
+function layoutPins() {
+  const taken = [];
+  for ( const [id, element] of pins ) {
+    const token = tokenOf(id);
+    if ( !token || element.hidden ) continue;
+    position(element, token, null, taken);
+    const box = element.classList.contains("stt-offscreen") ? null : boxes.get(element);
+    if ( box ) taken.push(box);
+  }
 }
 
 /* -------------------------------------------- */
@@ -237,7 +279,7 @@ export function onHoverToken(token, isHovered) {
  */
 function show(tokenId) {
   const token = tokenOf(tokenId);
-  if ( !token?.hover || pressed || hudOpenFor(token) || all.has(tokenId) ) return;
+  if ( !token?.hover || pressed || hudOpenFor(token) || all.has(tokenId) || pins.has(tokenId) ) return;
   // Core highlights the token of a hovered combatant: the tooltip then sits next to the row (see below)
   if ( tracker.row && setting("trackerTooltip") ) return;
   hovered.element ??= createElement();
@@ -285,7 +327,7 @@ export function showAll() {
   // Fill all first, then measure all, then place all: one layout instead of one per token
   const added = [];
   for ( const token of canvas.tokens.placeables ) {
-    if ( !token.visible || all.has(token.id) ) continue;
+    if ( !token.visible || all.has(token.id) || pins.has(token.id) ) continue;
     const element = createElement();
     element.classList.add("stt-compact");
     if ( fill(element, token, fields, {place: false}) ) {
@@ -295,11 +337,13 @@ export function showAll() {
     else element.remove();
   }
   for ( const [element] of added ) sizeOf(element);
-  for ( const [element, token] of added ) position(element, token);
+  const clear = pinnedBoxes();
+  for ( const [element, token] of added ) position(element, token, null, clear);
   const feature = featureOf(state);
   if ( all.size && feature && !counted[feature] ) {
     counted[feature] = true;
     countFeature(MODULE_ID, feature);
+    tipUsed(MODULE_ID, feature === "showAllToggled" ? "showAllHeld" : feature);
   }
 }
 
@@ -369,6 +413,102 @@ export function hideAll() {
 }
 
 /* -------------------------------------------- */
+/*  Pinned tooltips                             */
+/* -------------------------------------------- */
+
+/**
+ * Fill a pinned tooltip and give it its pin: the one control of the module that takes clicks.
+ * @param {HTMLElement} element
+ * @param {Token} token
+ * @param {object[]} fields
+ * @param {object} [options]
+ * @returns {boolean}
+ */
+function fillPinned(element, token, fields, {place=true}={}) {
+  if ( !fill(element, token, fields, {place: false}) ) return false;
+  element.classList.add("stt-pinned");
+  element.prepend(pinButton());
+  sizes.delete(element);
+  if ( place ) layoutPins();
+  return true;
+}
+
+/**
+ * The pin key was pressed: pin the tooltip of the token under the pointer, or unpin it when it is pinned already.
+ * @returns {boolean}   Whether the key was used (otherwise other bindings of the key may run)
+ */
+export function onPinKey() {
+  if ( !setting("enabled") || !canvas?.ready ) return false;
+  const id = pinTarget({canvasHover: canvas.tokens?.hover?.id, hovered: hovered.tokenId, tracker: tracker.tokenId});
+  const token = tokenOf(id);
+  if ( !token ) return false;
+  const result = togglePin([...pins.keys()], id);
+  if ( result.action === "unpinned" ) {
+    unpin(id);
+    return true;
+  }
+  if ( result.action === "full" ) {
+    ui.notifications.info(t("STT.Pin.full"));
+    return true;
+  }
+  const element = createElement();
+  if ( !fillPinned(element, token, currentFields()) ) {
+    element.remove();
+    return false;
+  }
+  pins.set(id, element);
+  layoutPins();
+  // Nothing doubles: the hover tooltip and the one of "show all" make way for the pin
+  if ( hovered.tokenId === id ) hide();
+  all.get(id)?.remove();
+  all.delete(id);
+  const feature = pinFeature("pinned", pins.size);
+  if ( feature && !counted[feature] ) {
+    counted[feature] = true;
+    countFeature(MODULE_ID, feature);
+  }
+  tipUsed(MODULE_ID, "tooltipPinned");
+  return true;
+}
+
+/**
+ * Take a tooltip off its token. A token under the pointer shows its hover tooltip again, and "show all" its own.
+ * @param {string} id
+ */
+function unpin(id) {
+  pins.get(id)?.remove();
+  if ( !pins.delete(id) ) return;
+  layoutPins();
+  if ( wantsAll(state) ) showAll();
+  const token = tokenOf(id);
+  if ( token?.hover && !pressed ) onHoverToken(token, true);
+}
+
+/**
+ * A click on the layer: the pin of a pinned tooltip unpins it.
+ * @param {MouseEvent} event
+ */
+function onLayerClick(event) {
+  const button = event.target?.closest?.(".stt-pin");
+  if ( !button ) return;
+  event.preventDefault();
+  event.stopPropagation();
+  unpin(button.closest(".stt-tooltip")?.dataset.tokenId);
+  if ( !counted.pinClick ) {
+    counted.pinClick = true;
+    countFeature(MODULE_ID, "pinUnpinClick");
+  }
+}
+
+/**
+ * Remove every pinned tooltip.
+ */
+export function clearPins() {
+  for ( const element of pins.values() ) element.remove();
+  pins.clear();
+}
+
+/* -------------------------------------------- */
 /*  Keeping up with the canvas                  */
 /* -------------------------------------------- */
 
@@ -377,11 +517,14 @@ export function hideAll() {
  */
 export function reposition() {
   if ( !canvas?.ready ) return;
+  for ( const id of [...pins.keys()] ) if ( !tokenOf(id) ) unpin(id);
+  layoutPins();
+  const clear = pinnedBoxes();
   const token = tokenOf(hovered.tokenId);
-  if ( token && hovered.element && !hovered.element.hidden ) position(hovered.element, token);
+  if ( token && hovered.element && !hovered.element.hidden ) position(hovered.element, token, null, clear);
   for ( const [id, element] of all ) {
     const other = tokenOf(id);
-    if ( other ) position(element, other);
+    if ( other ) position(element, other, null, clear);
     else {
       element.remove();
       all.delete(id);
@@ -413,8 +556,19 @@ export function refresh() {
       }
       else changed.push([element, other]);
     }
+    for ( const [id, element] of pins ) {
+      const other = tokenOf(id);
+      if ( !setting("enabled") || !other ) unpin(id);
+      // Out of sight (fog, a hidden token): the pin waits, its tooltip comes back with the token
+      else if ( !other.visible ) element.hidden = true;
+      // The audience rules decide as for hovering: a tooltip this viewer may not see is unpinned
+      else if ( !fillPinned(element, other, fields, {place: false}) ) unpin(id);
+      else sizeOf(element);
+    }
     for ( const [element] of changed ) sizeOf(element);
-    for ( const [element, other] of changed ) position(element, other);
+    layoutPins();
+    const clear = pinnedBoxes();
+    for ( const [element, other] of changed ) position(element, other, null, clear);
   });
 }
 
@@ -425,7 +579,7 @@ export function refresh() {
  * @returns {boolean}
  */
 export function concerns(actor, tokenId) {
-  const ids = [hovered.tokenId, tracker.tokenId, ...all.keys()].filter(Boolean);
+  const ids = [hovered.tokenId, tracker.tokenId, ...all.keys(), ...pins.keys()].filter(Boolean);
   if ( tokenId && ids.includes(tokenId) ) return true;
   if ( !actor ) return false;
   return ids.some(id => {
@@ -452,6 +606,12 @@ export function concernsOrigin(actor) {
  */
 export function onRefreshToken(token) {
   followOrigin(token);
+  const pinned = pins.get(token.id);
+  if ( pinned ) {
+    if ( token.visible && pinned.hidden ) refresh();
+    else if ( !token.visible ) pinned.hidden = true;
+    else layoutPins();
+  }
   const isHovered = (token.id === hovered.tokenId) && hovered.element && !hovered.element.hidden;
   const compact = all.get(token.id);
   if ( !isHovered && !compact ) return;
@@ -465,8 +625,8 @@ export function onRefreshToken(token) {
   // lost the permission to control it); the pointer may be elsewhere by now
   if ( isHovered && !token.hover ) hide();
   // Only this token's tooltips: holding Alt also makes Foundry highlight (and refresh) every token at once
-  else if ( isHovered ) position(hovered.element, token);
-  if ( compact ) position(compact, token);
+  else if ( isHovered ) position(hovered.element, token, null, pinnedBoxes());
+  if ( compact ) position(compact, token, null, pinnedBoxes());
 }
 
 /**
@@ -475,7 +635,7 @@ export function onRefreshToken(token) {
  * @param {Token} token
  */
 function followOrigin(token) {
-  if ( !originUsed || !token.controlled || !(hovered.tokenId || tracker.tokenId || all.size) ) return;
+  if ( !originUsed || !token.controlled || !(hovered.tokenId || tracker.tokenId || all.size || pins.size) ) return;
   const key = `${token.id}:${token.document.x}:${token.document.y}:${token.document.elevation}`;
   if ( key === lastOrigin ) return;
   lastOrigin = key;
@@ -496,6 +656,7 @@ export function onDestroyToken(token) {
     compact.remove();
     all.delete(token.id);
   }
+  if ( pins.has(token.id) && !tokenOf(token.id) ) unpin(token.id);
 }
 
 /**
@@ -520,7 +681,16 @@ export function watchPointer() {
 }
 
 /**
- * Clear everything (the canvas is torn down, the module was switched off).
+ * Clear everything including the pins (the canvas is torn down: pins do not follow to another scene).
+ */
+export function clearAll() {
+  clearPins();
+  clear();
+}
+
+/**
+ * Clear the tooltips that come and go with the pointer. Pins stay: they only go with the key, their pin, the scene or
+ * the setting "Show tooltips".
  */
 export function clear() {
   hideTracker();
@@ -537,7 +707,7 @@ export function clear() {
  * @returns {object}
  */
 export function overlayState() {
-  return {hovered: hovered.tokenId, shownAll: all.size, pressed, layer: !!layer?.isConnected,
+  return {hovered: hovered.tokenId, shownAll: all.size, pinned: [...pins.keys()], pressed, layer: !!layer?.isConnected,
     tracker: {listening: !!tracker.app, tooltip: tracker.tokenId}};
 }
 
@@ -629,6 +799,7 @@ function showTracker(row) {
   if ( !counted.tracker ) {
     counted.tracker = true;
     countFeature(MODULE_ID, "trackerTooltip");
+    tipUsed(MODULE_ID, "trackerTooltip");
   }
 }
 
@@ -665,5 +836,5 @@ function refreshTracker(fields) {
  * @returns {boolean}
  */
 export function followsOrigin() {
-  return originUsed && !!(hovered.tokenId || tracker.tokenId || all.size);
+  return originUsed && !!(hovered.tokenId || tracker.tokenId || all.size || pins.size);
 }

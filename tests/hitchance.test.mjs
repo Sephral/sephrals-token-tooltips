@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {armorClassOf, chanceWord, d20Chance, degreeChance, degreeOf, dnd5eAttacks, dnd5eHitChance, formatHitChance, hitChance,
-  labelNumber, percentText, pf2eHitChance, pf2eStrike, pickAttacker} from "../scripts/hitchance.mjs";
+  labelNumber, percentText, pf2eHitChance, pf2eStrike, pickAttacker, shortWeapon} from "../scripts/hitchance.mjs";
 import {buildRows} from "../scripts/format.mjs";
 import {fieldsFor} from "../scripts/fields.mjs";
 import {PRESETS} from "../scripts/presets.mjs";
@@ -139,14 +139,31 @@ test("attacker: one controlled token, else the character, never the target", () 
 });
 
 test("text: exact with weapon, critical chance and the described form", () => {
-  assert.deepEqual(formatHitChance({probability: 0.65, weapon: "Longsword"}, "exact", t), {kind: "text", text: "65 % (Longsword)"});
+  assert.deepEqual(formatHitChance({probability: 0.65, weapon: "Longsword"}, "exact", t), {kind: "text", text: "65 % (Longsword)", nowrap: true});
   assert.deepEqual(formatHitChance({probability: 0.55, crit: 0.1, weapon: "Longsword"}, "exact", t),
-    {kind: "text", text: "55 %, [STT.HitChance.crit 10 %] (Longsword)"});
-  assert.deepEqual(formatHitChance({probability: 0.9}, "exact", t), {kind: "text", text: "90 %"});
+    {kind: "text", text: "55 %, [STT.HitChance.crit 10 %] (Longsword)", nowrap: true});
+  assert.deepEqual(formatHitChance({probability: 0.9}, "exact", t), {kind: "text", text: "90 %", nowrap: true});
   assert.deepEqual(formatHitChance({probability: 0.15, weapon: "Bow"}, "descriptive", t),
-    {kind: "text", text: "[STT.HitChance.veryUnlikely] (Bow)", tone: "bad"});
+    {kind: "text", text: "[STT.HitChance.veryUnlikely] (Bow)", tone: "bad", nowrap: true});
   assert.equal(formatHitChance({probability: NaN}, "exact", t), null);
   assert.equal(formatHitChance(null, "exact", t), null);
+});
+
+test("long weapon names are shortened the same way everywhere", () => {
+  assert.equal(shortWeapon("Longsword"), "Longsword");
+  assert.equal(shortWeapon("Kurzbogen"), "Kurzbogen");
+  assert.equal(shortWeapon("Langschwert"), "Langschw.");
+  assert.equal(shortWeapon("Kriegshammer"), "Kriegsh.");
+  assert.equal(shortWeapon("Greatsword"), "Greatsw.");
+  assert.equal(shortWeapon("Leichte Armbrust"), "L. Armbrust");
+  assert.equal(shortWeapon("Waffenloser Schlag"), "W. Schlag");
+  assert.equal(shortWeapon("Flame Tongue Greatsword"), "F.T. Greatsw.");
+  assert.equal(shortWeapon("Longsword +1"), "Longsword +1");
+  assert.equal(shortWeapon("Langschwert +2"), "Langschw. +2");
+  assert.equal(shortWeapon("  Dolch  "), "Dolch");
+  assert.equal(shortWeapon(""), "");
+  assert.equal(shortWeapon(null), "");
+  assert.deepEqual(formatHitChance({probability: 0.8, weapon: "Langschwert"}, "exact", t), {kind: "text", text: "80 % (Langschw.)", nowrap: true});
 });
 
 test("the field is off by default and shows nothing but words to players against hostile tokens", () => {

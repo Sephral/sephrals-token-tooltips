@@ -22,7 +22,7 @@
 * **Live preview:** see a token as the GM, as its owner, as another player and as a party member before you save.
 * **Hit chance on request:** the tooltip can tell how likely your hero is to hit the token you point at, exact for the GM and as a word for players if you wish. It stays off until you switch it on.
 * **Distance, tracker, sharing:** distance, height and cover on request, tooltips in the combat tracker, export and import of your fields with a preview of what changes, or start from a ready preset.
-* **All tooltips at once:** hold Alt and every visible token shows its tooltip.
+* **All tooltips at once, or pinned:** hold Alt for every visible token, or press P on a token to keep its tooltip open.
 * **Safe by design:** hidden tokens stay hidden, and names follow each token's own name display.
 
 ## How it works

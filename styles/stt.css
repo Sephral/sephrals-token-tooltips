@@ -134,6 +134,50 @@
   --stt-scale: 1;
 }
 
+/* A pinned tooltip stays next to its token: an accent edge and a pin that unpins it. The tooltip itself lets every click
+   through to the canvas, only the pin takes one. */
+.stt-tooltip.stt-pinned {
+  padding-right: calc(30px * var(--stt-scale));
+  border-color: var(--stt-accent);
+}
+
+.stt-tooltip .stt-pin {
+  position: absolute;
+  top: calc(4px * var(--stt-scale));
+  right: calc(4px * var(--stt-scale));
+  display: grid;
+  place-items: center;
+  width: calc(22px * var(--stt-scale));
+  height: calc(22px * var(--stt-scale));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--stt-accent-soft);
+  color: var(--stt-accent);
+  font-size: calc(11px * var(--stt-scale));
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.stt-tooltip .stt-pin i {
+  transform: rotate(35deg);
+  transition: transform 0.12s;
+}
+
+.stt-tooltip .stt-pin:hover,
+.stt-tooltip .stt-pin:focus-visible {
+  background: var(--stt-accent);
+  color: var(--stt-paper);
+  outline: none;
+}
+
+.stt-tooltip .stt-pin:hover i,
+.stt-tooltip .stt-pin:focus-visible i {
+  transform: rotate(0deg);
+}
+
 @keyframes stt-in {
   from { opacity: 0; translate: 0 2px; }
   to { opacity: 1; translate: none; }
@@ -186,6 +230,16 @@
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* Values that shorten themselves instead of breaking the line (hit chance): the tooltip may grow a little for them */
+.stt-tooltip .stt-row[data-nowrap] .stt-value {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.stt-tooltip:has(.stt-row[data-nowrap]) {
+  max-width: calc(340px * var(--stt-scale));
 }
 
 .stt-tooltip .stt-row[data-kind="word"] .stt-value {
@@ -272,7 +326,8 @@
 
 .stt-fields-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 270px;
+  /* The preview stays narrow enough that the field rows fit without scrolling sideways from 1366 pixels on */
+  grid-template-columns: minmax(0, 1fr) 240px;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
   min-height: 0;
@@ -318,9 +373,9 @@
 .stt-field-columns,
 .stt-field {
   display: grid;
-  grid-template-columns: 30px minmax(150px, 1fr) 160px minmax(480px, 3.4fr) 120px 82px;
+  grid-template-columns: 30px minmax(192px, 1fr) 160px minmax(490px, 3.4fr) 120px 64px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .stt-field-columns {
@@ -371,6 +426,14 @@
   gap: 8px;
   min-width: 0;
   font-weight: 600;
+}
+
+/* A field name stays on one line: a very long own name ends in an ellipsis */
+.stt-field-name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stt-field-name > i {
@@ -442,8 +505,9 @@
 .stt-app .stt-form select {
   flex: 1;
   width: 100%;
-  padding: 0 12px 0 4px;
-  background-position: calc(100% - 8px) 50%, calc(100% - 4px) 50%;
+  padding: 0 15px 0 5px;
+  font-size: 11px;
+  background-position: calc(100% - 9px) 50%, calc(100% - 5px) 50%;
 }
 
 .stt-disposition-dot {
@@ -537,7 +601,8 @@
   display: none;
 }
 
-.stt-app button {
+/* Only the buttons in the content: the header controls keep the light color of the window header */
+.stt-app .window-content button {
   color: var(--stt-ink);
 }
 
@@ -943,8 +1008,12 @@
   position: static;
   animation: none;
   flex: 0 0 auto;
-  width: 200px;
-  min-width: 0;
+  width: max-content;
+  min-width: 200px;
+}
+
+.stt-sample .stt-sample-grid .stt-tooltip.stt-pinned {
+  position: relative;
 }
 
 .stt-sample .stt-sample-indicator {

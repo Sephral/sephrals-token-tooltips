@@ -234,13 +234,44 @@ export function pickAttacker({controlled = [], target, character = null}) {
 export function formatHitChance(value, form, t) {
   const probability = Number(value?.probability);
   if ( !Number.isFinite(probability) ) return null;
-  const weapon = value.weapon ? ` (${value.weapon})` : "";
+  const short = shortWeapon(value.weapon);
+  const weapon = short ? ` (${short})` : "";
+  // The row stays on one line: the weapon is shortened instead of breaking the line
   if ( form === "descriptive" ) {
     const word = chanceWord(probability);
-    return {kind: "text", text: `${t(`STT.HitChance.${word}`)}${weapon}`, tone: WORD_TONES[word]};
+    return {kind: "text", text: `${t(`STT.HitChance.${word}`)}${weapon}`, tone: WORD_TONES[word], nowrap: true};
   }
   let text = percentText(probability);
   const crit = Number(value.crit);
   if ( Number.isFinite(crit) && (crit > 0) ) text += `, ${t("STT.HitChance.crit", {value: percentText(crit)})}`;
-  return {kind: "text", text: `${text}${weapon}`};
+  return {kind: "text", text: `${text}${weapon}`, nowrap: true};
+}
+
+/** Letters a weapon word may have before it is shortened. */
+export const WEAPON_LETTERS = 9;
+
+/**
+ * A weapon name short enough for one tooltip line, shortened the same way everywhere: a word longer than nine letters
+ * keeps its first eight letters, without vowels at the end, and gets a dot ("Langschwert" → "Langschw."). In a name of
+ * several words the words before the last become initials ("Leichte Armbrust" → "L. Armbrust"). A magic bonus at the
+ * end stays ("Longsword +1").
+ * @param {string|null|undefined} name
+ * @returns {string}
+ */
+export function shortWeapon(name) {
+  let text = String(name ?? "").replace(/\s+/g, " ").trim();
+  if ( text.length <= WEAPON_LETTERS ) return text;
+  const bonus = text.match(/\s([+-]\d+)$/);
+  if ( bonus ) text = text.slice(0, bonus.index).trim();
+  const cut = word => {
+    if ( word.length <= WEAPON_LETTERS ) return word;
+    let kept = word.slice(0, WEAPON_LETTERS - 1);
+    while ( (kept.length > 3) && /[aeiouyäöüAEIOUYÄÖÜ]$/.test(kept) ) kept = kept.slice(0, -1);
+    return `${kept}.`;
+  };
+  const words = text.split(" ");
+  const short = (words.length > 1)
+    ? `${words.slice(0, -1).map(word => `${[...word][0]}.`).join("")} ${cut(words.at(-1))}`
+    : cut(text);
+  return bonus ? `${short} ${bonus[1]}` : short;
 }

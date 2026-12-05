@@ -63,6 +63,8 @@ For D&D 5e and Pathfinder 2e the field *Hit chance* tells how likely your attack
 
 **Who sees what.** The field follows the audience and the forms of every field, and its starting setting is careful: the GM sees the exact chance, players see it exactly against friendly tokens and other player characters, and as a word against neutral and hostile tokens. Secret tokens show nothing. Change this in the field window: the audience *GM only* keeps the field to yourself, the form *Hidden* for hostile tokens shows players nothing against foes, and *Exact* gives them the number. Owners and observers of the hovered token see the exact value. The weapon name is shown in both forms.
 
+**One line.** The hit chance always stays on one line, the tooltip grows a little for it. Long weapon names are shortened the same way everywhere: a word of more than nine letters keeps its first eight letters, without vowels at the end, and gets a dot (*Langschwert* becomes *Langschw.*). In a name of several words the words before the last become initials (*Leichte Armbrust* becomes *L. Armbrust*), a magic bonus at the end stays (*Longsword +1*).
+
 | Word | Chance to hit |
 | --- | --- |
 | Very likely | 80 % or more |
@@ -170,10 +172,21 @@ Foundry's own client setting *Scrolling Status Text* (core settings) turns every
 | Key | Does |
 | --- | --- |
 | Alt (hold) | Shows the tooltips of all visible tokens, a little smaller, until the key is released. With the setting *Show all tooltips* on *Press once* the first press switches them on and the next press off, and a small note at the top of the screen says so. |
+| P (while the pointer is on a token) | Pins the tooltip of that token, or unpins it when it is pinned already. See [Pinned tooltips](#pinned-tooltips). |
 
 The key can be changed in Foundry's key settings (*Show all tooltips*). Switching the scene, opening the token HUD or changing a tooltip setting switches a toggled key off again.
 
 **Tooltips at the start of a turn (GM):** with the setting *Tooltips at the start of a turn* on (default off, this device only), the GM sees the tooltips of all visible tokens for 4 seconds (setting *Seconds for the turn tooltips*, 1 to 15) whenever the turn or round of the active combat of the viewed scene changes, also when combat starts. A held or toggled key keeps them on after that. The field audiences and forms apply exactly as for hovering, so what a player sees never changes, and players never get these tooltips.
+
+## Pinned tooltips
+
+Point at a token and press **P**: its tooltip stays open next to the token after the pointer moves on. Pin as many tokens as you like (twelve at most). Press P again on the token, or click the small pin in the corner of its tooltip, to let it go.
+
+* **Alive:** a pinned tooltip follows its token when the token or the view moves and shows new values (hit points, effects) as they change. It is built with the same fields, audiences and forms as the hover tooltip, so a player sees exactly what they would see by hovering. When the audience changes, for example the GM makes the player an owner, the pin changes with it. A token that leaves the player’s sight takes its pin off the screen and brings it back when it returns. A tooltip a viewer may not see (a hidden token, the field settings) is unpinned.
+* **Clicks:** the tooltip and its layer let every click through to the canvas, so a click on a token selects it as usual, also behind a tooltip. Only the pin takes a click.
+* **Why P:** the core key bindings of Foundry 13 and 14 do not use P, and Sephral’s other modules use it only with Alt. The key can be changed in Foundry’s key settings (*Pin a tooltip*). Without a token under the pointer the key does nothing and stays free for other bindings.
+* **With Alt:** pinned tooltips keep their own look and are skipped by *Show all tooltips*, so no token shows two tooltips. When a pin is lifted while Alt is held, the compact tooltip returns.
+* **How long:** pins go when the scene changes, when the token is deleted, when you switch *Show tooltips* off or after a reload (they are not saved). Opening the token HUD or changing a look setting keeps them.
 
 ## Settings
 
@@ -204,7 +217,7 @@ The module can take part in a small usage report shared by all of Sephral’s mo
 With the GM’s consent only the active GM’s browser counts, and it sends at most one report a day. The counts are kept in a hidden world setting, so all browsers and computers of the GM count together, and turning the statistics off deletes them. A copy of a world gets its own world ID. The question lists everything the report contains, from the Foundry version to a random world ID. For Token Tooltips it holds:
 
 * on how many of the last 30 days the module was used
-* whether the GM saw a tooltip, held or toggled the key for all tooltips and saw the tooltips at a turn start (once per session each), how often the GM saved, exported and imported the fields and added an own field, whether the GM saw distance, elevation, cover or hit chance and a tooltip in the combat tracker (once per session each), how many floating numbers the GM's screen showed or ruled on
+* whether the GM saw a tooltip, pinned one, pinned several and unpinned one with a click (once per session each), held or toggled the key for all tooltips and saw the tooltips at a turn start (once per session each), how often the GM saved, exported and imported the fields and added an own field, whether the GM saw distance, elevation, cover or hit chance and a tooltip in the combat tracker (once per session each), how many floating numbers the GM's screen showed or ruled on
 * the settings *Look*, *Show tooltips*, *Position*, *Size*, *Show all tooltips*, *Tooltips at the start of a turn*, *Follow the name display of each token* and *Floating numbers* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 

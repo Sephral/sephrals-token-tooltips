@@ -3,7 +3,7 @@
 // rendered by the module's own code from actors and tokens that exist only in memory: no token is placed, no actor
 // created, nothing saved. Buttons that would change, save or export something only say that they do nothing.
 import {esc, setting, t} from "./config.mjs";
-import {tooltipData, tooltipMarkup} from "./content.mjs";
+import {pinButton, tooltipData, tooltipMarkup} from "./content.mjs";
 import {FieldConfig} from "./fields-app.mjs";
 import {changeOf, floaterFor, stateOf} from "./floaters.mjs";
 import {currentFields, registeredFields} from "./registry.mjs";
@@ -12,6 +12,7 @@ import {buildExport, parseImport, planImport} from "./transfer.mjs";
 import {presetFor} from "./presets.mjs";
 import {ENV} from "./reader.mjs";
 import {STATES, actorData, floaterCases, importFile, sampleHitChance, viewerFor} from "./sample-data.mjs";
+import {tipListHtml} from "./tips.mjs";
 import {blockedForm, closeSample, markSample, openSampleDialog, openSampleHtml, sampleActions, sampleCast, sampleId, sampleText} from "./samples.mjs";
 
 const MODULE_ID = "sephrals-token-tooltips";
@@ -88,9 +89,10 @@ function tooltipElement(token, role, fields, env = null) {
  * @param {boolean} [options.compact]   The look of all tooltips at once
  * @param {string} [options.note]       A line above the tooltips
  * @param {boolean} [options.indicator] The note of the toggled key
+ * @param {boolean} [options.pinned]    The look of pinned tooltips with their pin
  * @returns {HTMLElement}
  */
-function tooltipsBody(role, {compact = false, note = "", indicator = false, hitChance = false} = {}) {
+function tooltipsBody(role, {compact = false, note = "", indicator = false, hitChance = false, pinned = false} = {}) {
   const tokens = sampleTokens();
   let fields = currentFields();
   let env = null;
@@ -123,6 +125,10 @@ function tooltipsBody(role, {compact = false, note = "", indicator = false, hitC
       if ( token.member.side !== side ) continue;
       const element = tooltipElement(token, role, fields, env);
       if ( compact ) element.classList.add("stt-compact");
+      if ( pinned ) {
+        element.classList.add("stt-pinned");
+        element.prepend(pinButton());
+      }
       grid.append(element);
     }
     root.append(heading, grid);
@@ -226,6 +232,8 @@ export function sampleWindows() {
     html("hitchance-gm", L("HitChanceGm"), tips, () => tooltipsBody("gm", {hitChance: true, note: L("HitChanceNote")}), 900),
     html("hitchance-player", L("HitChancePlayer"), tips, () => tooltipsBody("player", {hitChance: true, note: L("HitChancePlayerNote")}), 900),
     html("all", L("All"), tips, () => tooltipsBody("gm", {compact: true, indicator: true}), 900),
+    html("pinned", L("Pinned"), tips, () => tooltipsBody("gm", {pinned: true, note: L("PinnedNote")}), 900),
+    html("tips", L("Tips"), tips, () => tipListHtml(MODULE_ID), 560),
     html("floaters", L("Floaters"), tips, floatersBody, 460),
     {id: "fields", label: L("Fields"), group: fields, open: () => openFieldWindow("fields")},
     {id: "fields-picker", label: L("Picker"), group: fields, open: () => openFieldWindow("fields-picker", {picker: "common"})},

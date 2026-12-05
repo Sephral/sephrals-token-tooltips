@@ -16,6 +16,7 @@ import {CUSTOM_FORMATS, getPath, presetFor} from "./presets.mjs";
 import {ENV} from "./reader.mjs";
 import {currentFields, registeredFields} from "./registry.mjs";
 import {shortlistOf} from "./shortlists.mjs";
+import {renderTip, tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 import {AUDIENCES, DISPOSITIONS, FORM_KEYS, FORMS} from "./visibility.mjs";
 
@@ -151,6 +152,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#suggestionsFor = null;
     this.#setPicker(this.#picker.open);
     this.updatePreview();
+    renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
   }
 
   /**
@@ -537,7 +539,10 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#fields.push({...field, config: {...field.defaults, forms: {...field.defaults.forms}}});
     this.#draft = {label: "", path: "", format: custom.format};
     this.#setPicker(false);
-    if ( !this.isSample ) countFeature(MODULE_ID, "customField");
+    if ( !this.isSample ) {
+      countFeature(MODULE_ID, "customField");
+      tipUsed(MODULE_ID, "customField");
+    }
     this.render();
   }
 
@@ -561,6 +566,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       moduleVersion: game.modules.get(MODULE_ID)?.version ?? "", fields: this.#fields});
     foundry.utils.saveDataToFile(JSON.stringify(data, null, 2), "application/json", exportName(preset.id));
     countFeature(MODULE_ID, "fieldsExported");
+    tipUsed(MODULE_ID, "fieldsExported");
     ui.notifications.info(t("STT.Transfer.exported"));
   }
 
@@ -582,6 +588,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( !mode || !plans[mode] ) return;
     this.#fields = plans[mode].fields;
     countFeature(MODULE_ID, "fieldsImported");
+    tipUsed(MODULE_ID, "fieldsExported");
     ui.notifications.info(t("STT.Transfer.imported"));
     this.render();
   }
