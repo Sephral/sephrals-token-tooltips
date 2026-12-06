@@ -49,6 +49,13 @@ export function registerDebug() {
     notice: file => t("STT.DEBUG.Saved", {file}),
     recent: () => ({details: describeState()}),
     // The field configuration is described above in readable form
-    omitSettings: ["fieldConfig"]
+    omitSettings: ["fieldConfig"],
+    summary: () => {
+      const fields = currentFields();
+      return `preset ${presetFor(game.system.id).id} · ${fields.filter(f => f.config.enabled).length} of ${fields.length} fields shown`;
+    },
+    // Distances follow the grid's diagonal rule, Pathfinder 1e converts units and floats health by its own rules
+    relatedSettings: () => ["core.gridDiagonals", ...(game.system?.id === "pf1"
+      ? ["pf1.units", "pf1.distanceUnits", "pf1.healthPermission"] : [])]
   });
 }
