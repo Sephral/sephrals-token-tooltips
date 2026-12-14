@@ -180,8 +180,34 @@ const PF1 = [
   entry("traits", "system.details.alignment", "text", "PF1.Alignment", "pf1.config.alignments")
 ];
 
+/* -------------------------------------------- */
+/*  DSA 4.1 (paths read on Foundry 13 and 14) */
+/* -------------------------------------------- */
+
+const DSA41_ATTRIBUTES = ["courage", "cleverness", "intuition", "charisma", "dexterity", "agility", "constitution", "strength"];
+
+const DSA41 = [
+  entry("often", "system.base.combatAttributes.active.baseAttack.value", "number", "STT.Path.baseAttack"),
+  entry("often", "system.base.combatAttributes.active.baseParry.value", "number", "STT.Path.baseParry"),
+  entry("often", "system.base.combatAttributes.active.baseRangedAttack.value", "number", "STT.Path.baseRanged"),
+  entry("often", "system.base.combatAttributes.active.dodge.value", "number", "STT.Path.dodge"),
+  entry("often", "system.base.combatAttributes.passive.magicResistance.value", "number", "STT.Path.magicResistance"),
+  entry("resources", "system.special.resources.fatePoints", "resource", "STT.Path.fatePoints"),
+  entry("defenses", "system.naturalArmor", "number", "STT.Path.naturalArmor"),
+  entry("defenses", "system.modifiers.additionalRS", "number", "STT.Path.additionalRS"),
+  ...["first", "second", "third"].map((key, i) => entry("defenses", `system.base.combatAttributes.passive.woundThresholds.${key}`,
+    "number", {key: "STT.Path.woundThreshold", data: {level: i + 1}})),
+  ...DSA41_ATTRIBUTES.map(key => entry("abilities", `system.base.basicAttributes.${key}.value`, "number", `STT.Path.${key}`)),
+  entry("currency", "system.money.ducats", "number", "STT.Path.ducats"),
+  entry("currency", "system.money.silverthalers", "number", "STT.Path.silverthalers"),
+  entry("currency", "system.money.halers", "number", "STT.Path.halers"),
+  entry("currency", "system.money.kreuzers", "number", "STT.Path.kreuzers"),
+  entry("traits", "system.sizeClass", "text", "STT.Path.sizeClass"),
+  entry("traits", "system.initiativeDice", "number", "STT.Path.initiativeDice")
+];
+
 /** The shortlists by preset id. Systems without a preset have none: their GM picks from the full list. */
-export const SHORTLISTS = {dnd5e: DND5E, pf2e: PF2E, swade: SWADE, crucible: CRUCIBLE, pf1: PF1, generic: []};
+export const SHORTLISTS = {dnd5e: DND5E, pf2e: PF2E, swade: SWADE, crucible: CRUCIBLE, pf1: PF1, "dsa-41": DSA41, generic: []};
 
 /**
  * The shortlist of a preset.

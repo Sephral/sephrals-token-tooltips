@@ -44,6 +44,8 @@ export const SOURCES = {
   projectfu: {field: "hp", own: null, leave: true},
   // Pathfinder 1e floats changes with the name of the pool (hit points, temporary, nonlethal) to whom its health setting allows
   pf1: {field: "hp", temp: "system.attributes.hp.temp", own: null, leave: true},
+  // DSA 4.1 floats nothing at the token (checked on Foundry 13 and 14)
+  "dsa-41": {field: "lep", own: null},
   // Systems whose code floats nothing (checked in their releases): the module floats the hit points
   CoC7: {field: "hp", own: null},
   "shadowrun6-eden": {field: "physical", own: null},

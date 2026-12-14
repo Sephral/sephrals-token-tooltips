@@ -820,6 +820,96 @@ const PF1 = {
 };
 
 /* -------------------------------------------- */
+/*  DSA 4.1 (system id dsa-41, checked on Foundry 13 and 14)  */
+/* -------------------------------------------- */
+
+/**
+ * The armor class (RS) of a dsa-41 actor, the way the system works it out for its sheet: it runs its own rule for
+ * "armorClass" on a snapshot of the actor (through the API of the newer builds, game.dsa41.character, where there is one) (worn armor in the basic or the zoned system, additional RS, natural RS of
+ * the advantage and of creatures). Nothing is changed. Without the rule it falls back to the worn pieces and the natural
+ * RS.
+ * @param {{actor: object}} data
+ * @returns {number|null}
+ */
+export function dsaArmorClass({actor}) {
+  // The system's API (game.dsa41, newer versions) hands out the system's own character: its armorClass is the number of the sheet
+  const api = globalThis.game?.dsa41;
+  if ( typeof api?.character === "function" ) {
+    try {
+      const value = Number(api.character(actor)?.armorClass);
+      if ( Number.isFinite(value) ) return value;
+    } catch(err) {}
+  }
+  const ruleset = globalThis.game?.ruleset;
+  if ( (typeof actor?.snapshot === "function") && (typeof ruleset?.compute === "function") ) {
+    try {
+      const data = actor.snapshot();
+      const armorItems = (data.armorItems ?? []).map(item => ({name: item.name, armorClass: item.system?.armorClass,
+        zonedArmorClass: item.system?.zonedArmorClass}));
+      const value = Number(ruleset.compute({name: "armorClass", type: "computation"}, {character: {data, armorItems}}));
+      if ( Number.isFinite(value) ) return value;
+    } catch(err) {}
+  }
+  const worn = Array.from(actor?.items ?? []).filter(i => (i.type === "armor") && (i.system?.equipped !== false));
+  const total = worn.reduce((sum, i) => sum + (Number(i.system?.armorClass) || 0), 0) + (Number(actor?.system?.naturalArmor) || 0);
+  return Number.isFinite(total) ? total : null;
+}
+
+/**
+ * The wounds (Wunden) of a dsa-41 actor: effects flagged as simple or zone wound. Nothing for an unhurt one.
+ * @param {{actor: object}} data
+ * @returns {number|null}
+ */
+export function dsaWounds({actor}) {
+  let count = null;
+  if ( typeof actor?.countWounds === "function" ) count = Number(actor.countWounds());
+  else {
+    count = Array.from(actor?.effects ?? []).filter(e => ["simpleWound", "zoneWound"].includes(e.flags?.["dsa-41"]?.effectId)).length;
+  }
+  return count > 0 ? count : null;
+}
+
+/**
+ * The speed (GS) of a dsa-41 actor. The system stores its unit as the German word "Schritt" in the data, so the unit is
+ * written in the language of the user (STT.Unit.step) and the stored one only serves where there is no Foundry.
+ * @param {{actor: object}} data
+ * @returns {Array<{type: string, value: number, units: string}>|null}
+ */
+export function dsaSpeed({actor}) {
+  const speed = getPath(actor, "system.base.movement.speed");
+  const value = Number(speed?.value);
+  const units = globalThis.game?.i18n?.has?.("STT.Unit.step") ? globalThis.game.i18n.localize("STT.Unit.step") : (speed?.unit ?? "");
+  return (Number.isFinite(value) && (value > 0)) ? [{type: "walk", value, units}] : null;
+}
+
+const DSA41 = {
+  id: "dsa-41",
+  fields: [
+    NAME,
+    {id: "lep", type: "resource", label: "STT.Field.lep", icon: "fa-solid fa-heart",
+      read: resourceAt("system.base.resources.vitality"), defaults: defaults("everyone", HEALTH)},
+    {id: "aup", type: "resource", label: "STT.Field.aup", icon: "fa-solid fa-wind",
+      read: resourceAt("system.base.resources.endurance"), defaults: defaults("owner", NONE)},
+    {id: "asp", type: "resource", describe: false, label: "STT.Field.asp", icon: "fa-solid fa-wand-sparkles",
+      read: poolAt("system.base.resources.astralEnergy"), defaults: defaults("owner", NONE, true, "number")},
+    {id: "kap", type: "resource", describe: false, label: "STT.Field.kap", icon: "fa-solid fa-hands-praying",
+      read: poolAt("system.base.resources.karmicEnergy"), defaults: defaults("owner", NONE, true, "number")},
+    {id: "wounds", type: "number", label: "STT.Field.wounds", icon: "fa-solid fa-droplet",
+      read: dsaWounds, defaults: defaults("owner", NONE)},
+    {id: "rs", type: "number", label: "STT.Field.rs", icon: "fa-solid fa-shield-halved",
+      read: dsaArmorClass, defaults: defaults("owner", NONE)},
+    // Needed now and then, off until the GM ticks them
+    {id: "ini", type: "number", label: "STT.Field.iniBase", icon: "fa-solid fa-bolt-lightning",
+      path: "system.base.combatAttributes.active.baseInitiative.value", defaults: defaults("owner", NONE, false)},
+    {id: "gs", type: "movement", label: "STT.Field.gs", icon: "fa-solid fa-person-running",
+      read: dsaSpeed, defaults: defaults("everyone", EXACT, false)},
+    DISTANCE,
+    ELEVATION,
+    EFFECTS
+  ]
+};
+
+/* -------------------------------------------- */
 /*  Any other system                            */
 /* -------------------------------------------- */
 
@@ -847,7 +937,7 @@ const GENERIC = {
 /** All presets by system id. */
 export const PRESETS = {dnd5e: DND5E, pf2e: PF2E, swade: SWADE, crucible: CRUCIBLE, daggerheart: DAGGERHEART,
   CoC7: COC7, shadowdark: SHADOWDARK, projectfu: PROJECTFU, "shadowrun6-eden": SHADOWRUN6, dolmenwood: DOLMENWOOD, rqg: RQG,
-  pf1: PF1, generic: GENERIC};
+  pf1: PF1, "dsa-41": DSA41, generic: GENERIC};
 
 /**
  * The preset of a game system; systems without their own use the generic one.

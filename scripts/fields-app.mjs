@@ -119,8 +119,10 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     });
     return {
-      preset: t(`STT.Preset.${preset.id}`),
+      preset: presetName(preset.id),
       system: game.system.title,
+      intro: (presetName(preset.id) === game.system.title) ? t("STT.Fields.introOwn", {system: game.system.title})
+        : t("STT.Fields.intro", {preset: presetName(preset.id), system: game.system.title}),
       fields,
       formats: Object.fromEntries(CUSTOM_FORMATS.map(f => [f, t(`STT.Type.${f}`)])),
       draft: this.#draft,
@@ -669,7 +671,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static importContent(plans, parsed, presetId) {
     const notes = [];
     if ( parsed.preset && (parsed.preset !== presetId) ) {
-      notes.push(t("STT.Transfer.otherPreset", {preset: game.i18n.has(`STT.Preset.${parsed.preset}`) ? t(`STT.Preset.${parsed.preset}`) : parsed.preset}));
+      notes.push(t("STT.Transfer.otherPreset", {preset: game.i18n.has(`STT.Preset.${parsed.preset}`) ? presetName(parsed.preset) : parsed.preset}));
     }
     if ( plans.merge.unknown.length ) notes.push(t("STT.Transfer.unknown", {count: plans.merge.unknown.length}));
     if ( parsed.dropped ) notes.push(t("STT.Transfer.dropped", {count: parsed.dropped}));
@@ -748,6 +750,17 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     countFeature(MODULE_ID, "fieldsSaved");
     ui.notifications.info(t("STT.Fields.saved"));
   }
+}
+
+/**
+ * The name of a preset: its text, or the title of the installed game system when the text only repeats the system id
+ * (a system whose name this module does not spell out itself).
+ * @param {string} id
+ * @returns {string}
+ */
+function presetName(id) {
+  const text = t(`STT.Preset.${id}`);
+  return ((text === id) && (game.system?.id === id)) ? game.system.title : text;
 }
 
 /**

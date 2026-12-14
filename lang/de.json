@@ -82,6 +82,7 @@
       "menuHint": "Wähle, welche Werte die Tooltips zeigen, in welcher Reihenfolge und wer sie sieht, genau oder nur beschrieben. Eigene Werte kommen über einen Datenpfad dazu.",
       "heading": "Was die Tooltips zeigen",
       "intro": "Felder der Vorlage {preset} für {system}. Besitzer, Beobachter und SL sehen jedes Feld, das für sie gedacht ist, genau. Für alle anderen wählst du je Gesinnung des Tokens, mit einer eigenen Spalte für die Charaktere der anderen Spieler.",
+      "introOwn": "Felder für {system}. Besitzer, Beobachter und SL sehen jedes Feld, das für sie gedacht ist, genau. Für alle anderen wählst du je Gesinnung des Tokens, mit einer eigenen Spalte für die Charaktere der anderen Spieler.",
       "colShow": "Zeigen",
       "colField": "Feld",
       "colAudience": "Wer sieht es",
@@ -144,7 +145,8 @@
       "shadowrun6-eden": "Shadowrun 6. Edition",
       "dolmenwood": "Dolmenwood",
       "rqg": "RuneQuest: Roleplaying in Glorantha",
-      "pf1": "Pathfinder 1e"
+      "pf1": "Pathfinder 1e",
+      "dsa-41": "dsa-41"
     },
     "Choice": {
       "gm": "Nur SL",
@@ -260,7 +262,14 @@
       "defenseRating": "Verteidigungswert",
       "hitChance": "Trefferchance",
       "nonlethal": "Nichttödlich",
-      "cmd": "KMV"
+      "cmd": "KMV",
+      "lep": "LeP",
+      "aup": "AuP",
+      "asp": "AsP",
+      "kap": "KaP",
+      "rs": "RS",
+      "iniBase": "INI-Basis",
+      "gs": "GS"
     },
     "Health": {
       "unhurt": "Unverletzt",
@@ -295,6 +304,9 @@
       "lifesense": "Lebensgespür",
       "scent": "Geruchssinn"
     },
+    "Unit": {
+      "step": "Schritt"
+    },
     "Defense": {
       "touch": "Berührung",
       "flatFooted": "AdfF",
@@ -328,7 +340,30 @@
       "passive": "{name} (passiv)",
       "resistance": "Resistenz {name}",
       "threat": "Bedrohung",
-      "languages": "Sprachen"
+      "languages": "Sprachen",
+      "courage": "Mut (MU)",
+      "cleverness": "Klugheit (KL)",
+      "intuition": "Intuition (IN)",
+      "charisma": "Charisma (CH)",
+      "dexterity": "Fingerfertigkeit (FF)",
+      "agility": "Gewandtheit (GE)",
+      "constitution": "Konstitution (KO)",
+      "strength": "Körperkraft (KK)",
+      "baseAttack": "Attacke-Basis (AT)",
+      "baseParry": "Parade-Basis (PA)",
+      "baseRanged": "Fernkampf-Basis (FK)",
+      "dodge": "Ausweichen (AW)",
+      "magicResistance": "Magieresistenz (MR)",
+      "fatePoints": "Schicksalspunkte",
+      "naturalArmor": "Natürlicher Rüstungsschutz",
+      "additionalRS": "Zusätzlicher Rüstungsschutz (RS)",
+      "woundThreshold": "Wundschwelle {level}",
+      "ducats": "Dukaten",
+      "silverthalers": "Silbertaler",
+      "halers": "Heller",
+      "kreuzers": "Kreuzer",
+      "sizeClass": "Größenklasse",
+      "initiativeDice": "Initiative-Würfel"
     },
     "SELFTEST": {
       "Title": "Selbsttest von Token Tooltips",

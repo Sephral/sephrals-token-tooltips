@@ -82,6 +82,7 @@
       "menuHint": "Choose the values the tooltips show, their order and who sees them, exact or only described. Add your own values from a data path.",
       "heading": "What the tooltips show",
       "intro": "Fields of the {preset} preset for {system}. Owners, observers and the GM see every field meant for them exactly. For everyone else you choose per token disposition, with a column of its own for the other players' characters.",
+      "introOwn": "Fields for {system}. Owners, observers and the GM see every field meant for them exactly. For everyone else you choose per token disposition, with a column of its own for the other players' characters.",
       "colShow": "Show",
       "colField": "Field",
       "colAudience": "Who sees it",
@@ -144,7 +145,8 @@
       "shadowrun6-eden": "Shadowrun 6th Edition",
       "dolmenwood": "Dolmenwood",
       "rqg": "RuneQuest: Roleplaying in Glorantha",
-      "pf1": "Pathfinder 1e"
+      "pf1": "Pathfinder 1e",
+      "dsa-41": "dsa-41"
     },
     "Choice": {
       "gm": "GM only",
@@ -260,7 +262,14 @@
       "defenseRating": "Defense rating",
       "hitChance": "Hit chance",
       "nonlethal": "Nonlethal",
-      "cmd": "CMD"
+      "cmd": "CMD",
+      "lep": "LeP",
+      "aup": "AuP",
+      "asp": "AsP",
+      "kap": "KaP",
+      "rs": "RS",
+      "iniBase": "Initiative base",
+      "gs": "GS"
     },
     "Health": {
       "unhurt": "Unhurt",
@@ -295,6 +304,9 @@
       "lifesense": "lifesense",
       "scent": "scent"
     },
+    "Unit": {
+      "step": "steps"
+    },
     "Defense": {
       "touch": "touch",
       "flatFooted": "flat-footed",
@@ -328,7 +340,30 @@
       "passive": "Passive {name}",
       "resistance": "{name} resistance",
       "threat": "Threat",
-      "languages": "Languages"
+      "languages": "Languages",
+      "courage": "Courage (MU)",
+      "cleverness": "Cleverness (KL)",
+      "intuition": "Intuition (IN)",
+      "charisma": "Charisma (CH)",
+      "dexterity": "Dexterity (FF)",
+      "agility": "Agility (GE)",
+      "constitution": "Constitution (KO)",
+      "strength": "Strength (KK)",
+      "baseAttack": "Attack base (AT)",
+      "baseParry": "Parry base (PA)",
+      "baseRanged": "Ranged attack base (FK)",
+      "dodge": "Dodge (AW)",
+      "magicResistance": "Magic resistance (MR)",
+      "fatePoints": "Fate points",
+      "naturalArmor": "Natural armor",
+      "additionalRS": "Additional armor (RS)",
+      "woundThreshold": "Wound threshold {level}",
+      "ducats": "Ducats",
+      "silverthalers": "Silverthalers",
+      "halers": "Halers",
+      "kreuzers": "Kreuzers",
+      "sizeClass": "Size class",
+      "initiativeDice": "Initiative dice"
     },
     "SELFTEST": {
       "Title": "Token Tooltips self test",
