@@ -31,7 +31,7 @@ export function describeState() {
     system: game.system?.id ?? null,
     preset: attempt(() => presetFor(game.system.id).id),
     fields: attempt(() => currentFields().map(f => ({id: f.id, type: f.type, enabled: f.config.enabled,
-      audience: f.config.audience, forms: f.config.forms, display: f.config.display, custom: !!f.custom,
+      audience: f.config.audience, tokens: f.config.tokens, forms: f.config.forms, display: f.config.display, custom: !!f.custom,
       external: !!f.external, path: f.custom ? f.path : undefined}))),
     registered: attempt(() => registeredFields().map(f => ({id: f.id, type: f.type, systems: f.systems}))),
     overlay: attempt(() => overlayState())

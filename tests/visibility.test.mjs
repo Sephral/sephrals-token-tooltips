@@ -104,3 +104,27 @@ test("heaps, chests and vaults of Item Piles get no tooltip, merchants and ordin
   assert.equal(isObjectPile({enabled: false, type: "pile"}), false);
   assert.equal(isObjectPile(undefined), false);
 });
+
+test("a field for player characters only is hidden on NPC tokens, for the GM and owners too", () => {
+  const pc = {audience: "owner", tokens: "pc"};
+  const party = v => ({...v, party: true});
+  assert.equal(resolveForm(pc, party(gm)), "exact");
+  assert.equal(resolveForm(pc, gm), null);
+  assert.equal(resolveForm(pc, party(owner)), "exact");
+  assert.equal(resolveForm(pc, owner), null);
+  assert.equal(resolveForm({...pc, audience: "gm"}, gm), null);
+});
+
+test("a field for NPCs only is hidden on player character tokens", () => {
+  const npc = {audience: "owner", tokens: "npc"};
+  assert.equal(resolveForm(npc, gm), "exact");
+  assert.equal(resolveForm(npc, {...gm, party: true}), null);
+  assert.equal(resolveForm(npc, {...owner, party: true}), null);
+});
+
+test("all tokens, or no choice at all, changes nothing", () => {
+  assert.equal(resolveForm({audience: "gm", tokens: "all"}, gm), "exact");
+  assert.equal(resolveForm({audience: "gm"}, {...gm, party: true}), "exact");
+  assert.equal(resolveForm({audience: "everyone", tokens: "pc", forms: {party: "exact"}}, {...other(1), party: true}), "exact");
+  assert.equal(resolveForm({audience: "everyone", tokens: "pc", forms: {friendly: "exact"}}, other(1)), null);
+});

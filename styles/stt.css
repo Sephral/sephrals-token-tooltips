@@ -527,8 +527,19 @@
 .stt-form[data-disposition="hostile"] .stt-disposition-dot { background: var(--stt-hostile); }
 .stt-form[data-disposition="secret"] .stt-disposition-dot { background: var(--stt-secret); }
 
+/* The kind of tokens and, for bars and defenses, the look share one column: the choice of tokens on top */
+.stt-field-look {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
 .stt-field-look select {
   width: 100%;
+  padding-right: 15px;
+  font-size: 11px;
+  background-position: calc(100% - 9px) 50%, calc(100% - 5px) 50%;
 }
 
 .stt-field-move {

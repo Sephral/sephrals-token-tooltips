@@ -101,6 +101,7 @@ Open *Configure fields* in the module settings (GM). Each field has:
 
 * **Show:** the field is part of the tooltip at all.
 * **Who sees it:** *GM only*, *GM, owners, observers* or *Everyone*. The GM, the owners and the observers of a token always see the exact value when the field is meant for them. Observers are players with the permission *Observer* for the token's actor: they can open its whole sheet anyway. *Limited* permission counts as everyone else.
+* **Shown on:** *All tokens*, *Player characters* or *NPCs*. A field for player characters only is left out on every other token, for the GM and the owners too. Use it when your NPCs are not built out and their AC or other values would be wrong. A player character is an actor that a player owns, the same test as for party members below. Fields stay on all tokens unless you change it.
 * **Everyone else sees it:** only for *Everyone*. One choice for party members and one per token disposition (friendly, neutral, hostile, secret): *Exact*, *Described* (the health word) or *Hidden*.
 * **Party members** are the tokens of player characters: an actor that a player owns. The other players see them in the form of the *Party member* column, whatever the token's disposition. Set it to *Described* in the HP row and the players only see how their companions are doing, not their numbers. Friendly NPCs keep the *Friendly* column. By default party members show like friendly tokens.
 * **Look:** for fields with a maximum, *Bar and numbers*, *Bar* or *Numbers*.
@@ -278,7 +279,7 @@ The sample windows show the tooltip elements of a made-up party and its foes, re
 | `read(actor, token)` | Returns the value, or `null` to leave the field out. Instead of `read`, `path` reads a data path of the actor |
 | `systems` | Game system ids the field is for, all systems when left out |
 | `icon` | Font Awesome classes, for example `fa-solid fa-star` |
-| `defaults` | `{enabled, audience, forms, display}`: audience `gm`, `owner` (GM, owners and observers) or `everyone`, forms per `party`, `friendly`, `neutral`, `hostile`, `secret` with `exact`, `descriptive` or `hidden` (without `party` the party uses the `friendly` form). Without defaults the field is on for the GM, owners and observers |
+| `defaults` | `{enabled, audience, tokens, forms, display}`: tokens `all` (default), `pc` (tokens of player characters only) or `npc`, audience `gm`, `owner` (GM, owners and observers) or `everyone`, forms per `party`, `friendly`, `neutral`, `hostile`, `secret` with `exact`, `descriptive` or `hidden` (without `party` the party uses the `friendly` form). Without defaults the field is on for the GM, owners and observers |
 
 Register fields in the `init` or `ready` hook on every client. The GM configures them like the preset's fields, and their choice wins over the defaults.
 

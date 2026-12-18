@@ -153,7 +153,7 @@ export function changeDetails(change) {
 }
 
 /**
- * What differs between the configuration of two versions of a field: "enabled", "audience", "display" and the forms
+ * What differs between the configuration of two versions of a field: "enabled", "audience", "tokens", "display" and the forms
  * (only when the field is for everyone on either side, otherwise they are not used).
  * @param {object} a   Definition with config
  * @param {object} b
@@ -165,6 +165,7 @@ export function configChanges(a, b) {
   const what = [];
   if ( x.enabled !== y.enabled ) what.push("enabled");
   if ( x.audience !== y.audience ) what.push("audience");
+  if ( x.tokens !== y.tokens ) what.push("tokens");
   if ( (x.audience === "everyone") || (y.audience === "everyone") ) {
     for ( const key of FORM_KEYS ) if ( x.forms[key] !== y.forms[key] ) what.push(`forms.${key}`);
   }

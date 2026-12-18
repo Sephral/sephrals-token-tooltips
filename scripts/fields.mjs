@@ -5,7 +5,7 @@
 
 import {CUSTOM_FORMATS, customReader, presetFor} from "./presets.mjs";
 import {choicesFor} from "./shortlists.mjs";
-import {AUDIENCES, FORM_KEYS, FORMS} from "./visibility.mjs";
+import {AUDIENCES, FORM_KEYS, FORMS, TOKEN_SCOPES} from "./visibility.mjs";
 
 /** How a resource is shown to those who see it exactly. */
 export const DISPLAYS = ["both", "bar", "number"];
@@ -14,7 +14,7 @@ export const DISPLAYS = ["both", "bar", "number"];
 export const DEFENSE_DISPLAYS = ["short", "long"];
 
 /** The configuration a field gets when it brings none. */
-export const FALLBACK = {enabled: true, audience: "owner", display: "both",
+export const FALLBACK = {enabled: true, audience: "owner", tokens: "all", display: "both",
   forms: {party: "exact", friendly: "exact", neutral: "hidden", hostile: "hidden", secret: "hidden"}};
 
 /**
@@ -22,7 +22,7 @@ export const FALLBACK = {enabled: true, audience: "owner", display: "both",
  * party form (registered by another module) shows the party like friendly tokens.
  * @param {object} [raw]        What is stored
  * @param {object} [defaults]   The field's defaults
- * @returns {{enabled: boolean, audience: string, forms: object, display: string}}
+ * @returns {{enabled: boolean, audience: string, tokens: string, forms: object, display: string}}
  */
 export function normalizeConfig(raw, defaults=FALLBACK) {
   const base = {...FALLBACK, ...defaults, forms: {...FALLBACK.forms, ...defaults?.forms}};
@@ -35,6 +35,7 @@ export function normalizeConfig(raw, defaults=FALLBACK) {
   return {
     enabled: typeof raw?.enabled === "boolean" ? raw.enabled : base.enabled,
     audience: AUDIENCES.includes(raw?.audience) ? raw.audience : base.audience,
+    tokens: TOKEN_SCOPES.includes(raw?.tokens) ? raw.tokens : base.tokens,
     forms,
     display: [...DISPLAYS, ...DEFENSE_DISPLAYS].includes(raw?.display) ? raw.display : base.display
   };

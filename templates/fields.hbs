@@ -10,7 +10,7 @@
       <span>{{localize "STT.Fields.colField"}}</span>
       <span>{{localize "STT.Fields.colAudience"}}</span>
       <span>{{localize "STT.Fields.colOthers"}}</span>
-      <span>{{localize "STT.Fields.colLook"}}</span>
+      <span data-tooltip="{{localize "STT.Fields.colTokensHint"}}">{{localize "STT.Fields.colTokens"}}</span>
       <span></span>
     </div>
     <ol class="stt-field-list">
@@ -43,6 +43,9 @@
           {{/if}}
         </span>
         <span class="stt-field-look">
+          <select name="{{id}}.tokens" aria-label="{{localize "STT.Fields.colTokens"}}: {{label}}">
+            {{selectOptions tokensChoices selected=config.tokens}}
+          </select>
           {{#if hasDisplay}}
           <select name="{{id}}.display" aria-label="{{localize "STT.Fields.colLook"}}: {{label}}">
             {{selectOptions displayChoices selected=config.display}}

@@ -223,7 +223,7 @@ function healthField(src) {
  * @returns {"exact"|"descriptive"|null}
  */
 function formFor(doc, field) {
-  const config = field.config.enabled ? field.config : {...field.config, audience: "gm"};
+  const config = field.config.enabled ? field.config : {...field.config, audience: "gm", tokens: "all"};
   return resolveForm(config, viewerOf(doc), {describable: describable(field)});
 }
 

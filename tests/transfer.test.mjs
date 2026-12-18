@@ -122,6 +122,7 @@ test("changes name what differs: show, audience, look and the forms only where t
     forms: {...hp.config.forms, ...patch.forms}}});
   assert.deepEqual(configChanges(hp, other({enabled: false})), ["enabled"]);
   assert.deepEqual(configChanges(hp, other({display: "bar"})), ["display"]);
+  assert.deepEqual(configChanges(hp, other({tokens: "pc"})), ["tokens"]);
   assert.deepEqual(configChanges(hp, other({forms: {hostile: "hidden"}})), ["forms.hostile"]);
   // Narrowed to the GM, the forms are no longer used
   assert.deepEqual(configChanges(hp, other({forms: {hostile: "hidden"}}, "gm")), ["audience", "forms.hostile"]);

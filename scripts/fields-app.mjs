@@ -18,7 +18,7 @@ import {currentFields, registeredFields} from "./registry.mjs";
 import {shortlistOf} from "./shortlists.mjs";
 import {renderTip, tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
-import {AUDIENCES, DISPOSITIONS, FORM_KEYS, FORMS} from "./visibility.mjs";
+import {AUDIENCES, DISPOSITIONS, FORM_KEYS, FORMS, TOKEN_SCOPES} from "./visibility.mjs";
 
 /** At most this many values in the picker at once (search narrows the rest). */
 const PICKER_ROWS = 600;
@@ -110,6 +110,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         config,
         everyone: field.config.audience === "everyone",
         audienceChoices: choices(AUDIENCES),
+        tokensChoices: choices(TOKEN_SCOPES),
         formChoices: choices(forms),
         forms: FORM_KEYS.map(key => ({key, value: field.config.forms[key], label: t(`STT.Disposition.${key}`)})),
         hasDisplay,
@@ -192,6 +193,8 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       if ( enabled ) field.config.enabled = enabled.checked;
       const audience = value(`${field.id}.audience`);
       if ( audience ) field.config.audience = audience.value;
+      const tokens = value(`${field.id}.tokens`);
+      if ( tokens ) field.config.tokens = tokens.value;
       for ( const key of FORM_KEYS ) {
         const form = value(`${field.id}.forms.${key}`);
         if ( form ) field.config.forms[key] = form.value;
@@ -633,7 +636,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
    * @returns {string}
    */
   static #changesMarkup(plan) {
-    const columns = {enabled: "colShow", audience: "colAudience", display: "colLook"};
+    const columns = {enabled: "colShow", audience: "colAudience", tokens: "colTokens", display: "colLook"};
     const what = key => (key.startsWith("forms.")
       ? `${t("STT.Fields.colOthers")} (${t(`STT.Disposition.${key.slice(6)}`)})` : t(`STT.Fields.${columns[key]}`));
     const value = v => (typeof v === "boolean" ? t(v ? "STT.Transfer.on" : "STT.Transfer.off") : t(`STT.Choice.${v}`));

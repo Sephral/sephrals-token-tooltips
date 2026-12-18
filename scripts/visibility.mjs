@@ -11,6 +11,9 @@
 /** The audiences of a field, from the smallest to the largest. */
 export const AUDIENCES = ["gm", "owner", "everyone"];
 
+/** The kinds of tokens a field is for: all, tokens of player characters only, or NPC tokens only. */
+export const TOKEN_SCOPES = ["all", "pc", "npc"];
+
 /** How a viewer who does not own the token sees a value. */
 export const FORMS = ["exact", "descriptive", "hidden"];
 
@@ -46,7 +49,8 @@ export function dispositionKey(disposition) {
 
 /**
  * The form in which a viewer sees one field of one token.
- * @param {{audience?: string, forms?: Record<string, string>}} config   The field configuration
+ * @param {{audience?: string, tokens?: string, forms?: Record<string, string>}} config   The field configuration;
+ *                                            tokens limits the field to player characters or NPCs, for the GM too
  * @param {{isGM: boolean, isOwner: boolean, disposition: number, party?: boolean}} viewer The viewer and the token's
  *                                            disposition; isOwner is true for owners and observers (see seesAsOwner),
  *                                            party for a token of a player character (it uses the party form)
@@ -56,6 +60,8 @@ export function dispositionKey(disposition) {
  */
 export function resolveForm(config, viewer, {describable=false}={}) {
   const audience = AUDIENCES.includes(config?.audience) ? config.audience : "gm";
+  if ( (config?.tokens === "pc") && !viewer.party ) return null;
+  if ( (config?.tokens === "npc") && viewer.party ) return null;
   if ( viewer.isGM ) return "exact";
   if ( audience === "gm" ) return null;
   if ( viewer.isOwner ) return "exact";

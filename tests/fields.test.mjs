@@ -7,10 +7,10 @@ test("a configuration keeps valid values and falls back for the rest", () => {
   const defaults = {enabled: true, audience: "everyone", display: "both",
     forms: {friendly: "exact", neutral: "descriptive", hostile: "descriptive", secret: "hidden"}};
   // Defaults without a party form (another module's field) show the party like friendly tokens
-  assert.deepEqual(normalizeConfig(undefined, defaults), {...defaults, forms: {party: "exact", ...defaults.forms}});
+  assert.deepEqual(normalizeConfig(undefined, defaults), {...defaults, tokens: "all", forms: {party: "exact", ...defaults.forms}});
   const config = normalizeConfig({enabled: false, audience: "nobody", display: "bar", forms: {hostile: "exact", secret: "x"}},
     defaults);
-  assert.deepEqual(config, {enabled: false, audience: "everyone", display: "bar",
+  assert.deepEqual(config, {enabled: false, audience: "everyone", tokens: "all", display: "bar",
     forms: {party: "exact", friendly: "exact", neutral: "descriptive", hostile: "exact", secret: "hidden"}});
   assert.deepEqual(normalizeConfig({}), FALLBACK);
 });
@@ -86,4 +86,11 @@ test("moving a field one step, not past the ends", () => {
   assert.deepEqual(moveField(["a", "b", "c"], "b", 1), ["a", "c", "b"]);
   assert.deepEqual(moveField(["a", "b", "c"], "a", -1), ["a", "b", "c"]);
   assert.deepEqual(moveField(["a", "b", "c"], "x", 1), ["a", "b", "c"]);
+});
+
+test("the kind of tokens of a field keeps pc and npc and falls back to all", () => {
+  assert.equal(normalizeConfig({tokens: "pc"}).tokens, "pc");
+  assert.equal(normalizeConfig({tokens: "npc"}).tokens, "npc");
+  assert.equal(normalizeConfig({tokens: "monsters"}).tokens, "all");
+  assert.equal(normalizeConfig({}, {...FALLBACK, tokens: "npc"}).tokens, "npc");
 });

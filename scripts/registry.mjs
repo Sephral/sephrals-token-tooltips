@@ -23,7 +23,7 @@ const registered = [];
  * @param {string} [data.path]             A path on the actor, when there is no read function
  * @param {string[]} [data.systems]        Game systems the field is for (all when empty)
  * @param {string} [data.icon]             Font Awesome classes
- * @param {object} [data.defaults]         {enabled, audience, forms, display}
+ * @param {object} [data.defaults]         {enabled, audience, tokens, forms, display}
  * @returns {object}                       The registered definition
  */
 export function registerField(data) {
