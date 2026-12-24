@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {FALLBACK, activeFields, fieldsFor, moveField, newCustomId, normalizeConfig, sanitizeCustom, storedFor, toStored}
-  from "../scripts/fields.mjs";
+import {FALLBACK, activeFields, customDefinition, fieldsFor, moveField, newCustomId, normalizeConfig, sanitizeCustom, storedFor,
+  toStored} from "../scripts/fields.mjs";
+import {DEFAULT_ICON, ICON_COLORS, ICON_GROUPS, cleanColor, cleanIcon, cleanImage, iconMarkup, iconName} from "../scripts/icons.mjs";
 
 test("a configuration keeps valid values and falls back for the rest", () => {
   const defaults = {enabled: true, audience: "everyone", display: "both",
@@ -32,6 +33,57 @@ test("custom fields need an id, a label and a clean path", () => {
   assert.equal(sanitizeCustom({id: "hp", label: "X", path: "system.hp"}), null);
   assert.equal(sanitizeCustom({id: "custom-a1", label: "X", path: "a.b", format: "weird"}).format, "text");
   assert.equal(sanitizeCustom({id: "custom-a1", label: "x".repeat(60), path: "a"}).label.length, 40);
+});
+
+test("an own field keeps its icon, a broken or usual one is left out", () => {
+  const raw = {id: "custom-gold01", label: "Gold", path: "system.currency.gp", format: "number"};
+  assert.equal(sanitizeCustom({...raw, icon: "fa-solid fa-coins"}).icon, "fa-solid fa-coins");
+  for ( const icon of [undefined, null, 5, "", DEFAULT_ICON, "coins", "fa-solid", "fa-solid fa-coins evil", "fa-solid fa-x\"><b>"] ) {
+    assert.deepEqual(sanitizeCustom({...raw, icon}), raw);
+  }
+  assert.equal(customDefinition(raw).icon, DEFAULT_ICON);
+  // Through the field list, the stored form and back
+  const stored = {dnd5e: {order: [], fields: {}, custom: [{...raw, icon: "fa-solid fa-coins"}, {...raw, id: "custom-plain1"}]}};
+  const fields = fieldsFor("dnd5e", stored);
+  assert.equal(fields.find(f => f.id === "custom-gold01").icon, "fa-solid fa-coins");
+  assert.equal(fields.find(f => f.id === "custom-plain1").icon, DEFAULT_ICON);
+  assert.deepEqual(toStored(fields).custom, stored.dnd5e.custom);
+});
+
+test("the icons to choose from are usable, named once and include the usual one", () => {
+  const all = ICON_GROUPS.flatMap(g => g.icons);
+  assert.ok(all.every(icon => cleanIcon(icon) === icon));
+  assert.equal(new Set(all).size, all.length);
+  assert.ok(all.includes(DEFAULT_ICON));
+  assert.equal(iconName("fa-solid fa-hand-fist"), "hand fist");
+  assert.equal(iconName("worlds/a/icons/my%20coin.webp"), "my coin");
+  assert.ok(Object.values(ICON_COLORS).every(color => cleanColor(color) === color));
+});
+
+test("an own field keeps its color and a picture as its icon", () => {
+  const raw = {id: "custom-gold01", label: "Gold", path: "system.currency.gp", format: "number"};
+  const look = {icon: "worlds/test/icons/coin.svg", color: "#cc3b33"};
+  assert.deepEqual(sanitizeCustom({...raw, ...look, color: "#CC3B33"}), {...raw, ...look});
+  for ( const color of [null, "", "red", "#fff", "#12345g", "#cc3b33;x:y", 5] ) assert.deepEqual(sanitizeCustom({...raw, color}), raw);
+  const [field] = fieldsFor("dnd5e", {dnd5e: {custom: [{...raw, ...look}]}}).filter(f => f.custom);
+  assert.deepEqual([field.icon, field.color], [look.icon, look.color]);
+  assert.deepEqual(toStored([field]).custom, [{...raw, ...look}]);
+});
+
+test("the path of a picture is made safe for markup and styles, everything else is refused", () => {
+  assert.equal(cleanImage("icons/svg/sun.svg"), "icons/svg/sun.svg");
+  assert.equal(cleanImage("https://example.com/a.webp?123"), "https://example.com/a.webp?123");
+  assert.equal(cleanImage("worlds/a b/it's (1).png"), "worlds/a%20b/it%27s%20%281%29.png");
+  assert.equal(cleanImage(cleanImage("a b.png")), "a%20b.png");
+  for ( const bad of ["javascript:alert(1).png", "data:image/png;base64,x.png", "folder/file", "notes.txt", "", null, `${"a".repeat(600)}.png`] ) {
+    assert.equal(cleanImage(bad), null, String(bad));
+  }
+  assert.equal(iconMarkup({icon: "fa-solid fa-coins"}), '<i class="fa-solid fa-coins" inert></i>');
+  assert.equal(iconMarkup({icon: "fa-solid fa-coins", color: "#cc3b33"}), '<i class="fa-solid fa-coins" style="color: #cc3b33" inert></i>');
+  assert.match(iconMarkup({icon: "a.svg"}), /^<img class="stt-icon-image" src="a\.svg" alt="" inert>$/);
+  assert.match(iconMarkup({icon: "a.svg", color: "#cc3b33"}), /^<span .*background-color: #cc3b33;.* mask-image: url\('a\.svg'\)" inert><\/span>$/);
+  assert.ok(!/"><b>|x"y/.test(iconMarkup({icon: 'x"y.png"><b>.png', color: "#cc3b33"})));
+  assert.ok(!iconMarkup({icon: 'fa-x" onclick="a'}).includes('" onclick'));
 });
 
 test("new custom ids never repeat a taken one", () => {

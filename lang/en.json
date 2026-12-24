@@ -134,6 +134,41 @@
       "noPreviewToken": "Select a token to see its value here.",
       "close": "Close"
     },
+    "Icons": {
+      "name": "Icon",
+      "change": "Choose an icon",
+      "forField": "Icon for {name}",
+      "forNew": "Icon for the new field",
+      "colorLabel": "Color",
+      "colorNone": "Default",
+      "colorAny": "Any other color",
+      "upload": "Upload…",
+      "uploadHint": "Upload your own icons from this computer. Pictures are scaled down to the size of an icon.",
+      "uploadFailed": "Could not upload: {name}",
+      "browse": "Browse…",
+      "browseHint": "Take a picture that is already on the server",
+      "done": "Done",
+      "color": {
+        "red": "Red",
+        "orange": "Orange",
+        "gold": "Gold",
+        "green": "Green",
+        "teal": "Teal",
+        "blue": "Blue",
+        "purple": "Purple",
+        "pink": "Pink",
+        "gray": "Gray"
+      },
+      "group": {
+        "own": "Your own icons",
+        "body": "Body and protection",
+        "mind": "Mind and skills",
+        "combat": "Combat and movement",
+        "magic": "Magic and nature",
+        "gear": "Gear and money",
+        "signs": "Signs and numbers"
+      }
+    },
     "Preset": {
       "dnd5e": "D&D 5e",
       "pf2e": "Pathfinder 2e",
@@ -186,7 +221,7 @@
       "defenses": "Defense values"
     },
     "Disposition": {
-      "party": "Party member",
+      "party": "Party",
       "friendly": "Friendly",
       "neutral": "Neutral",
       "hostile": "Hostile",
@@ -445,7 +480,7 @@
       "on": "on",
       "off": "off",
       "modeLabel": "How the file is used",
-      "foot": "Apply puts the fields into this window. They are kept once you press Save."
+      "foot": "Take over puts the fields into this window. They are kept once you press Save."
     },
     "Sample": {
       "GroupTooltips": "Tooltips",
@@ -457,6 +492,7 @@
       "Fields": "Tooltip fields",
       "Picker": "Tooltip fields: common values",
       "PickerAll": "Tooltip fields: all values of the token",
+      "Icons": "Tooltip fields: icons",
       "Import": "Tooltip fields: import",
       "GmNote": "The GM sees every value exactly.",
       "PlayerNote": "A player owns Ari. Everyone else shows what the GM allows for the party and for hostile tokens.",

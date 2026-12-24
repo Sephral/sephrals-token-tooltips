@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {fieldsFor, toStored} from "../scripts/fields.mjs";
-import {FILE_FORMAT, buildExport, configChanges, diffFields, exportName, parseImport, planImport}
+import {FILE_FORMAT, buildExport, changeDetails, configChanges, diffFields, exportName, parseImport, planImport}
   from "../scripts/transfer.mjs";
 
 const custom = (id, label = "Gold", path = "system.currency.gp") => ({id, label, path, format: "number"});
@@ -106,6 +106,30 @@ test("merge gives an own field with a taken id but another meaning an id of its 
   assert.notEqual(gold.id, "custom-same01");
   assert.equal(gold.config.audience, "everyone");
   assert.equal(list.find(f => f.label === "Mine").config.audience, "owner");
+});
+
+test("the icon of an own field travels with the file, an icon alone counts as a change", () => {
+  const coins = {...custom("custom-gold01"), icon: "fa-solid fa-coins"};
+  const plain = world({custom: [custom("custom-gold01")]});
+  const iconOf = plan => plan.fields.find(f => f.id === "custom-gold01").icon;
+  const plan = (current, file, mode) => planImport({systemId: "dnd5e", presetId: "dnd5e", current,
+    imported: parseImport(JSON.stringify(exported(file))), mode});
+  assert.deepEqual(exported(world({custom: [coins]})).custom, [coins]);
+  for ( const mode of ["merge", "replace"] ) {
+    const result = plan(plain, world({custom: [coins]}), mode);
+    assert.equal(iconOf(result), "fa-solid fa-coins");
+    assert.equal(result.fields.filter(f => f.custom).length, 1);
+    assert.deepEqual(result.changes.map(c => [c.kind, c.id, c.what]), [["changed", "custom-gold01", ["icon"]]]);
+    assert.deepEqual(changeDetails(result.changes[0]), [{key: "icon",
+      from: {icon: "fa-solid fa-tag", color: null}, to: {icon: "fa-solid fa-coins", color: null}}]);
+  }
+  // A color alone counts too
+  const red = plan(world({custom: [coins]}), world({custom: [{...coins, color: "#cc3b33"}]}), "merge");
+  assert.deepEqual(red.changes.map(c => c.what), [["icon"]]);
+  assert.equal(red.fields.find(f => f.id === "custom-gold01").color, "#cc3b33");
+  // A file without the icon (also one from before icons existed): merge keeps the window's, replace takes the usual one
+  assert.equal(iconOf(plan(world({custom: [coins]}), plain, "merge")), "fa-solid fa-coins");
+  assert.equal(iconOf(plan(world({custom: [coins]}), plain, "replace")), "fa-solid fa-tag");
 });
 
 test("fields of the file that this system does not have are counted and skipped", () => {

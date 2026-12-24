@@ -19,7 +19,8 @@ const MODULE_ID = "sephrals-token-tooltips";
 
 // Actions of the field window that only look or change the working copy in memory (saving, export and import say that
 // they do nothing).
-const LOOKING = ["moveUp", "moveDown", "removeField", "addField", "resetFields", "togglePicker", "pickerTab", "pickPath"];
+const LOOKING = ["moveUp", "moveDown", "removeField", "addField", "resetFields", "togglePicker", "pickerTab", "pickPath",
+  "openIcons", "closeIcons", "pickIcon", "pickColor"];
 
 /* -------------------------------------------- */
 /*  Actors and tokens in memory                 */
@@ -189,7 +190,7 @@ class SampleFieldConfig extends FieldConfig {
   }
 }
 
-async function openFieldWindow(key, {picker = null} = {}) {
+async function openFieldWindow(key, {picker = null, icons = false} = {}) {
   await closeSample(sampleId(MODULE_ID, key));
   const app = new SampleFieldConfig(sampleTokens().get("troll"), key);
   await app.render({force: true});
@@ -197,6 +198,7 @@ async function openFieldWindow(key, {picker = null} = {}) {
     app.element.querySelector("[data-action=togglePicker]")?.click();
     if ( picker === "all" ) app.element.querySelector("[data-action=pickerTab][data-tab=all]")?.click();
   }
+  if ( icons ) app.element.querySelector(".stt-add > [data-action=openIcons]")?.click();
   return app;
 }
 
@@ -239,6 +241,7 @@ export function sampleWindows() {
     {id: "fields-picker", label: L("Picker"), group: fields, open: () => openFieldWindow("fields-picker", {picker: "common"})},
     {id: "fields-picker-all", label: L("PickerAll"), group: fields,
       open: () => openFieldWindow("fields-picker-all", {picker: "all"})},
+    {id: "fields-icons", label: L("Icons"), group: fields, open: () => openFieldWindow("fields-icons", {icons: true})},
     {id: "import", label: L("Import"), group: fields, open: () => {
       const {content, plans} = importQuestion();
       return openSampleDialog({moduleId: MODULE_ID, id: "import", title: t("STT.Transfer.title"), content, width: 520,

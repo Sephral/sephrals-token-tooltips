@@ -134,6 +134,41 @@
       "noPreviewToken": "Wähle einen Token aus, um hier seinen Wert zu sehen.",
       "close": "Schließen"
     },
+    "Icons": {
+      "name": "Symbol",
+      "change": "Symbol wählen",
+      "forField": "Symbol für {name}",
+      "forNew": "Symbol für das neue Feld",
+      "colorLabel": "Farbe",
+      "colorNone": "Standard",
+      "colorAny": "Andere Farbe",
+      "upload": "Hochladen…",
+      "uploadHint": "Eigene Symbole von diesem Computer hochladen. Bilder werden auf die Größe eines Symbols verkleinert.",
+      "uploadFailed": "Hochladen fehlgeschlagen: {name}",
+      "browse": "Durchsuchen…",
+      "browseHint": "Ein Bild nehmen, das schon auf dem Server liegt",
+      "done": "Fertig",
+      "color": {
+        "red": "Rot",
+        "orange": "Orange",
+        "gold": "Gold",
+        "green": "Grün",
+        "teal": "Türkis",
+        "blue": "Blau",
+        "purple": "Violett",
+        "pink": "Rosa",
+        "gray": "Grau"
+      },
+      "group": {
+        "own": "Eigene Symbole",
+        "body": "Körper und Schutz",
+        "mind": "Geist und Fertigkeiten",
+        "combat": "Kampf und Bewegung",
+        "magic": "Magie und Natur",
+        "gear": "Ausrüstung und Geld",
+        "signs": "Zeichen und Zahlen"
+      }
+    },
     "Preset": {
       "dnd5e": "D&D 5e",
       "pf2e": "Pathfinder 2e",
@@ -186,7 +221,7 @@
       "defenses": "Verteidigungswerte"
     },
     "Disposition": {
-      "party": "Gruppenmitglied",
+      "party": "Gruppe",
       "friendly": "Freundlich",
       "neutral": "Neutral",
       "hostile": "Feindlich",
@@ -457,6 +492,7 @@
       "Fields": "Felder der Tooltips",
       "Picker": "Felder der Tooltips: häufige Werte",
       "PickerAll": "Felder der Tooltips: alle Werte der Figur",
+      "Icons": "Felder der Tooltips: Symbole",
       "Import": "Felder der Tooltips: Import",
       "GmNote": "Die SL sieht jeden Wert genau.",
       "PlayerNote": "Ein Spieler besitzt Ari. Bei allen anderen zeigt sich, was die SL für die Gruppe und für feindliche Figuren erlaubt.",

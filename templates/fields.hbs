@@ -9,7 +9,14 @@
       <span class="stt-col-show" data-tooltip="{{localize "STT.Fields.colShow"}}"><i class="fa-solid fa-eye" inert></i></span>
       <span>{{localize "STT.Fields.colField"}}</span>
       <span>{{localize "STT.Fields.colAudience"}}</span>
-      <span>{{localize "STT.Fields.colOthers"}}</span>
+      <span class="stt-col-others">
+        <span>{{localize "STT.Fields.colOthers"}}</span>
+        <span class="stt-forms">
+          {{#each formColumns}}
+          <span class="stt-form" data-disposition="{{key}}"><span class="stt-disposition-dot"></span><span class="stt-form-name">{{label}}</span></span>
+          {{/each}}
+        </span>
+      </span>
       <span data-tooltip="{{localize "STT.Fields.colTokensHint"}}">{{localize "STT.Fields.colTokens"}}</span>
       <span></span>
     </div>
@@ -20,9 +27,14 @@
           <input type="checkbox" name="{{id}}.enabled" {{checked config.enabled}} aria-label="{{localize "STT.Fields.colShow"}}: {{label}}">
         </label>
         <span class="stt-field-name">
-          <i class="{{icon}}" inert></i>
+          {{#if custom}}
+          <button type="button" class="stt-icon-button" data-action="openIcons" aria-expanded="false" aria-controls="stt-icon-sheet"
+            data-tooltip="{{localize "STT.Icons.change"}}" aria-label="{{localize "STT.Icons.change"}}: {{label}}">{{{iconHtml}}}</button>
+          {{else}}
+          {{{iconHtml}}}
+          {{/if}}
           <span>{{label}}
-            <small>{{type}}{{#if types}} · {{types}}{{/if}}{{#if custom}} · <code>{{path}}</code>{{/if}}{{#if external}} · {{localize "STT.Fields.external"}}{{/if}}</small>
+            <small>{{type}}{{#if types}} · {{types}}{{/if}}{{#if custom}} · <code data-tooltip="{{path}}">{{path}}</code>{{/if}}{{#if external}} · {{localize "STT.Fields.external"}}{{/if}}</small>
           </span>
         </span>
         <select name="{{id}}.audience" aria-label="{{localize "STT.Fields.colAudience"}}: {{label}}">
@@ -67,6 +79,8 @@
     </ol>
     <fieldset class="stt-add">
       <legend>{{localize "STT.Fields.addTitle"}}</legend>
+      <button type="button" class="stt-icon-button" data-action="openIcons" aria-expanded="false" aria-controls="stt-icon-sheet"
+        data-tooltip="{{localize "STT.Icons.change"}}" aria-label="{{localize "STT.Icons.change"}}">{{{draftIconHtml}}}</button>
       <input type="text" name="customLabel" maxlength="40" value="{{draft.label}}" placeholder="{{localize "STT.Fields.customLabel"}}"
         aria-label="{{localize "STT.Fields.customLabel"}}">
       <input type="text" name="customPath" value="{{draft.path}}" list="stt-fields-paths" autocomplete="off"
@@ -91,6 +105,32 @@
         </div>
         <p class="stt-picker-note stt-hint" hidden></p>
         <div class="stt-picker-list"></div>
+      </div>
+      <div class="stt-icon-sheet" id="stt-icon-sheet" role="group" aria-label="{{localize "STT.Icons.name"}}" hidden>
+        <div class="stt-picker-head">
+          <h3></h3>
+          <div class="stt-icon-colors" role="group" aria-label="{{localize "STT.Icons.colorLabel"}}">
+            <span>{{localize "STT.Icons.colorLabel"}}</span>
+            <button type="button" class="stt-color-none" data-action="pickColor" data-color="">{{localize "STT.Icons.colorNone"}}</button>
+            {{#each iconColors}}
+            <button type="button" class="stt-color" data-action="pickColor" data-color="{{color}}" style="background-color: {{color}}"
+              data-tooltip="{{label}}" aria-label="{{label}}"></button>
+            {{/each}}
+            <input type="color" name="iconColor" value="#8a5a3c" data-tooltip="{{localize "STT.Icons.colorAny"}}"
+              aria-label="{{localize "STT.Icons.colorAny"}}">
+          </div>
+          {{#if fileRights.upload}}
+          <button type="button" class="stt-sheet-button" data-action="uploadIcons" data-tooltip="{{localize "STT.Icons.uploadHint"}}">
+            <i class="fa-solid fa-upload" inert></i> {{localize "STT.Icons.upload"}}</button>
+          {{/if}}
+          {{#if fileRights.browse}}
+          <button type="button" class="stt-sheet-button" data-action="browseIcons" data-tooltip="{{localize "STT.Icons.browseHint"}}">
+            <i class="fa-solid fa-folder-open" inert></i> {{localize "STT.Icons.browse"}}</button>
+          {{/if}}
+          <button type="button" class="stt-sheet-button stt-sheet-done" data-action="closeIcons">
+            <i class="fa-solid fa-check" inert></i> {{localize "STT.Icons.done"}}</button>
+        </div>
+        <div class="stt-picker-list stt-icon-groups"></div>
       </div>
     </fieldset>
   </section>

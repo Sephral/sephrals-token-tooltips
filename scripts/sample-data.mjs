@@ -113,7 +113,7 @@ export function importFile(data) {
   const speed = first("speed");
   if ( speed ) fields[speed] = {...fields[speed], enabled: false};
   fields["fieldOfAnotherSystem"] = {enabled: true, audience: "gm"};
-  copy.custom = [{id: "custom-sample1", label: "Dexterity", path: "system.abilities.dex.value", format: "number"},
+  copy.custom = [{id: "custom-sample1", label: "Dexterity", path: "system.abilities.dex.value", format: "number", icon: "fa-solid fa-person-running"},
     {id: "custom-broken", label: "", path: "no path here", format: "text"}];
   fields["custom-sample1"] = {enabled: true, audience: "owner"};
   copy.order = [...(copy.order ?? []).filter(id => id !== "ac"), "custom-sample1"];

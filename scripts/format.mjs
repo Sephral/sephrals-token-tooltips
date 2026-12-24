@@ -316,7 +316,7 @@ export function buildRows(fields, {viewer, read, t, labelOf}) {
     if ( content.kind === "word" ) content.text = t(`STT.Health.${content.word}`);
     // A token bar names the attribute it shows
     const label = ((field.type === "bar") && value?.label) ? value.label : (labelOf ? labelOf(field) : field.label);
-    rows.push({id: field.id, label, icon: field.icon ?? null, form, ...content});
+    rows.push({id: field.id, label, icon: field.icon ?? null, ...(field.color ? {color: field.color} : {}), form, ...content});
   }
   return {rows, errors};
 }

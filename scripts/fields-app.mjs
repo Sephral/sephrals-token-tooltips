@@ -2,7 +2,9 @@
  * The field configuration (GM): which values the tooltip shows, in which order, who sees them and how, plus own
  * fields from a data path. A live preview shows a selected token as the GM, its owner (or an observer) and another
  * player see it. The data path of an own field comes from a picker (the common values of the system or every value of
- * the preview token), from the browser's suggestions or typed by hand, with the value of the preview token below it.
+ * the preview token), from the browser's suggestions or typed by hand, with the value of the preview token below it. The
+ * icon of an own field comes from a sheet of icons, for a new field and for those in the list, with a color and with
+ * pictures the GM uploads or takes from the server.
  */
 
 import {MODULE_ID, TEMPLATES, addSettingsGear, esc, fieldLabel, isShown, setting, t} from "./config.mjs";
@@ -10,6 +12,8 @@ import {tooltipData, tooltipMarkup} from "./content.mjs";
 import {DEFENSE_DISPLAYS, DISPLAYS, customDefinition, fieldsFor, moveField, newCustomId, sanitizeCustom, toStored} from "./fields.mjs";
 import {MODES, buildExport, changeDetails, exportName, parseImport, planImport} from "./transfer.mjs";
 import {describable, formatValue} from "./format.mjs";
+import {fileRights, imageExtensions, uploadIcons, uploadedIcons} from "./icon-files.mjs";
+import {DEFAULT_ICON, ICON_COLORS, ICON_GROUPS, cleanColor, cleanIcon, cleanImage, iconMarkup, iconName} from "./icons.mjs";
 import {entryLabel, flattenPaths, groupEntries, normalizePath, previewValue, searchEntries, shortlistFor, suggestLabel,
   takenPaths, topGroup} from "./paths.mjs";
 import {CUSTOM_FORMATS, getPath, presetFor} from "./presets.mjs";
@@ -44,7 +48,13 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       importFields: FieldConfig.#onImport,
       togglePicker: FieldConfig.#onTogglePicker,
       pickerTab: FieldConfig.#onPickerTab,
-      pickPath: FieldConfig.#onPickPath
+      pickPath: FieldConfig.#onPickPath,
+      openIcons: FieldConfig.#onOpenIcons,
+      closeIcons: FieldConfig.#onCloseIcons,
+      pickIcon: FieldConfig.#onPickIcon,
+      pickColor: FieldConfig.#onPickColor,
+      uploadIcons: FieldConfig.#onUploadIcons,
+      browseIcons: FieldConfig.#onBrowseIcons
     }
   };
 
@@ -58,10 +68,16 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   #previewDisposition = "";
 
   /** What the GM entered for a new own field, kept across redraws. */
-  #draft = {label: "", path: "", format: CUSTOM_FORMATS[0]};
+  #draft = {label: "", path: "", format: CUSTOM_FORMATS[0], icon: DEFAULT_ICON, color: null};
 
   /** The picker of data paths: open, its tab ("common" or "all") and the search. */
   #picker = {open: false, tab: "common", query: ""};
+
+  /** Whose icon the open icon sheet changes: the id of an own field, "" for the new field, null while it is closed. */
+  #iconsFor = null;
+
+  /** The pictures the sheet offers next to the icons of the font. */
+  #ownIcons = new Set();
 
   /** The values the picker lists right now. */
   #pickerRows = [];
@@ -87,6 +103,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   async _prepareContext() {
     const preset = presetFor(game.system.id);
     const choices = keys => Object.fromEntries(keys.map(key => [key, t(`STT.Choice.${key}`)]));
+    const formColumns = FORM_KEYS.map(key => ({key, label: t(`STT.Disposition.${key}`)}));
     const last = this.#fields.length - 1;
     const fields = this.#fields.map((field, index) => {
       const forms = describable(field) ? FORMS : FORMS.filter(f => f !== "descriptive");
@@ -97,7 +114,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       return {
         id: field.id,
         label: fieldLabel(field),
-        icon: field.icon ?? "fa-solid fa-circle",
+        iconHtml: iconMarkup(field),
         type: t(`STT.Type.${field.type}`),
         custom: !!field.custom,
         external: !!field.external,
@@ -112,7 +129,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         audienceChoices: choices(AUDIENCES),
         tokensChoices: choices(TOKEN_SCOPES),
         formChoices: choices(forms),
-        forms: FORM_KEYS.map(key => ({key, value: field.config.forms[key], label: t(`STT.Disposition.${key}`)})),
+        forms: formColumns.map(column => ({...column, value: field.config.forms[column.key]})),
         hasDisplay,
         displayChoices: choices(defense ? DEFENSE_DISPLAYS : DISPLAYS),
         first: index === 0,
@@ -127,8 +144,11 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       fields,
       formats: Object.fromEntries(CUSTOM_FORMATS.map(f => [f, t(`STT.Type.${f}`)])),
       draft: this.#draft,
-      dispositions: [{key: "", label: t("STT.Fields.ownDisposition")},
-        ...FORM_KEYS.map(key => ({key, label: t(`STT.Disposition.${key}`)}))],
+      draftIconHtml: iconMarkup(this.#draft),
+      iconColors: Object.entries(ICON_COLORS).map(([key, color]) => ({color, label: t(`STT.Icons.color.${key}`)})),
+      fileRights: fileRights(),
+      formColumns,
+      dispositions: [{key: "", label: t("STT.Fields.ownDisposition")}, ...formColumns],
       previewDisposition: this.#previewDisposition
     };
   }
@@ -147,11 +167,10 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.addEventListener("change", event => this.#onChange(event));
     this.element.addEventListener("input", event => this.#onInput(event));
     this.element.addEventListener("keydown", event => this.#onKeyDown(event));
-    // A click in the window outside the picker closes it (clicks on the scene keep it open to select a token)
+    // A click in the window outside the picker or the icon sheet closes it (clicks on the scene keep it open to select a token)
     this.element.addEventListener("pointerdown", event => {
-      if ( !this.#picker.open ) return;
-      if ( event.target.closest(".stt-picker, [data-action=togglePicker]") ) return;
-      this.#setPicker(false);
+      if ( this.#picker.open && !event.target.closest(".stt-picker, [data-action=togglePicker]") ) this.#setPicker(false);
+      if ( (this.#iconsFor !== null) && !event.target.closest(".stt-icon-sheet, [data-action=openIcons]") ) this.#setIcons(null);
     });
   }
 
@@ -160,6 +179,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     this.element.dataset.sttTheme = setting("theme");
     this.#suggestionsFor = null;
+    this.#setIcons(null);
     this.#setPicker(this.#picker.open);
     this.updatePreview();
     renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
@@ -179,6 +199,8 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( target.closest(".stt-add") ) return;
     const before = this.#fields.map(f => f.config.audience).join();
     this.#readForm();
+    // The row fades and comes back with its box
+    if ( target.name?.endsWith(".enabled") ) target.closest(".stt-field")?.classList.toggle("off", !target.checked);
     if ( this.#fields.map(f => f.config.audience).join() !== before ) this.render();
     else this.updatePreview();
   }
@@ -252,6 +274,10 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   #onInput(event) {
     const target = event.target;
     if ( !target.closest?.(".stt-add") ) return;
+    if ( target.name === "iconColor" ) {
+      this.#setLook({color: cleanColor(target.value)});
+      return;
+    }
     if ( target.name === "pickerSearch" ) {
       this.#picker.query = target.value;
       this.#renderPicker();
@@ -265,7 +291,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * Keys in the add row: Enter adds the field (it would save the whole form otherwise) or, in the search, picks the
-   * first value. Escape closes the picker.
+   * first value. Escape closes the picker or the icon sheet.
    * @param {KeyboardEvent} event
    */
   #onKeyDown(event) {
@@ -276,6 +302,12 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       event.stopPropagation();
       this.#setPicker(false);
       this.element.querySelector("[data-action=togglePicker]")?.focus();
+      return;
+    }
+    if ( (event.key === "Escape") && (this.#iconsFor !== null) ) {
+      event.preventDefault();
+      event.stopPropagation();
+      FieldConfig.#onCloseIcons.call(this);
       return;
     }
     if ( (event.key !== "Enter") || (target.tagName !== "INPUT") ) return;
@@ -372,26 +404,35 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     button?.setAttribute("aria-expanded", String(open));
     button?.classList.toggle("active", open);
     if ( !open ) return;
-    // The whole room above the add row, from the top of the column: the panel covers the heading and the list as one
-    // sheet, so no line peeks out half covered above it (also when a search leaves few values)
-    const main = this.element.querySelector(".stt-fields-main");
-    const box = this.element.querySelector(".stt-add");
-    const anchor = panel.offsetParent;
-    if ( main && box && anchor ) {
-      const column = main.getBoundingClientRect();
-      const frame = anchor.getBoundingClientRect();
-      const top = column.top + 4;
-      // Down to the add box with its legend, nothing of the list peeks out between them
-      const bottom = box.getBoundingClientRect().top - 2;
-      panel.style.left = `${Math.round(column.left + 4 - frame.left)}px`;
-      panel.style.right = `${Math.round(frame.right - (column.right - 4))}px`;
-      panel.style.bottom = `${Math.round(frame.bottom - bottom)}px`;
-      panel.style.height = `${Math.max(180, Math.round(bottom - top))}px`;
-      panel.style.maxHeight = "none";
-    }
+    this.#setIcons(null);
+    this.#placeSheet(panel);
     const search = panel.querySelector("[name=pickerSearch]");
     if ( search && (search.value !== this.#picker.query) ) search.value = this.#picker.query;
     this.#renderPicker();
+  }
+
+  /**
+   * Give a panel of the add row the whole room above that row, from the top of the column: it covers the heading and the
+   * list as one sheet, so no line peeks out half covered above it (also when a search leaves few values).
+   * @param {HTMLElement} panel
+   */
+  #placeSheet(panel) {
+    // The hint of the button that was just clicked would stay on top of the row
+    game.tooltip.deactivate();
+    const main = this.element.querySelector(".stt-fields-main");
+    const box = this.element.querySelector(".stt-add");
+    const anchor = panel.offsetParent;
+    if ( !main || !box || !anchor ) return;
+    const column = main.getBoundingClientRect();
+    const frame = anchor.getBoundingClientRect();
+    const top = column.top + 4;
+    // Down to the add box with its legend, nothing of the list peeks out between them
+    const bottom = box.getBoundingClientRect().top - 2;
+    panel.style.left = `${Math.round(column.left + 4 - frame.left)}px`;
+    panel.style.right = `${Math.round(frame.right - (column.right - 4))}px`;
+    panel.style.bottom = `${Math.round(frame.bottom - bottom)}px`;
+    panel.style.height = `${Math.max(180, Math.round(bottom - top))}px`;
+    panel.style.maxHeight = "none";
   }
 
   /**
@@ -474,7 +515,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #pick(row) {
     if ( !row ) return;
-    this.#draft = {label: String(row.label ?? "").slice(0, 40), path: row.path,
+    this.#draft = {...this.#draft, label: String(row.label ?? "").slice(0, 40), path: row.path,
       format: CUSTOM_FORMATS.includes(row.format) ? row.format : "text"};
     const box = this.element.querySelector(".stt-add");
     box.querySelector("[name=customLabel]").value = this.#draft.label;
@@ -502,6 +543,152 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @this {FieldConfig} */
   static #onPickPath(event, target) {
     this.#pick(this.#pickerRows[Number(target.closest("[data-index]")?.dataset.index)]);
+  }
+
+  /* -------------------------------------------- */
+  /*  Icon of an own field                        */
+  /* -------------------------------------------- */
+
+  /**
+   * The button that opens the icon sheet for a field.
+   * @param {string} id   The id of an own field, "" for the new field
+   * @returns {HTMLElement|null}
+   */
+  #iconButton(id) {
+    const row = id ? `.stt-field[data-field-id="${CSS.escape(id)}"]` : ".stt-add >";
+    return this.element?.querySelector(`${row} [data-action=openIcons]`) ?? null;
+  }
+
+  /**
+   * Open the icon sheet for a field, or close it.
+   * @param {string|null} id   The id of an own field, "" for the new field, null closes the sheet
+   */
+  #setIcons(id) {
+    const panel = this.element?.querySelector(".stt-icon-sheet");
+    if ( !panel ) return;
+    const field = id ? this.#fields.find(f => f.custom && (f.id === id)) : null;
+    const open = (id === "") || !!field;
+    this.#iconsFor = open ? id : null;
+    panel.hidden = !open;
+    for ( const button of this.element.querySelectorAll("[data-action=openIcons]") ) {
+      button.setAttribute("aria-expanded", String(open && (button === this.#iconButton(id))));
+    }
+    if ( !open ) return;
+    this.#setPicker(false);
+    this.#placeSheet(panel);
+    const name = field ? fieldLabel(field) : this.#draft.label.trim();
+    panel.querySelector("h3").textContent = name ? t("STT.Icons.forField", {name}) : t("STT.Icons.forNew");
+    this.#renderIcons();
+    // The keyboard goes on in the sheet, where Escape closes it
+    (panel.querySelector(".stt-icon-choice.active") ?? panel.querySelector("[data-action=closeIcons]"))?.focus({preventScroll: true});
+    uploadedIcons().then(paths => this.#addOwnIcons(paths));
+  }
+
+  /**
+   * What the open icon sheet changes: an own field of the list or the new field.
+   * @returns {{icon: string, color: string|null}}
+   */
+  #lookTarget() {
+    return this.#fields.find(f => f.custom && (f.id === this.#iconsFor)) ?? this.#draft;
+  }
+
+  /** Draw the icon sheet: the pictures first, then the groups of icons, all in the chosen color, the chosen one marked. */
+  #renderIcons() {
+    const panel = this.element?.querySelector(".stt-icon-sheet");
+    if ( !panel || (this.#iconsFor === null) ) return;
+    const {icon: current, color} = this.#lookTarget();
+    const own = new Set([...this.#fields.filter(f => f.custom).map(f => f.icon), current, ...this.#ownIcons].filter(cleanImage));
+    const groups = [...(own.size ? [{group: "own", icons: [...own]}] : []), ...ICON_GROUPS];
+    const list = panel.querySelector(".stt-icon-groups");
+    const scroll = list.scrollTop;
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.icon : null;
+    list.innerHTML = groups.map(({group, icons}) =>
+      `<section class="stt-pick-group" data-group="${group}"><h4>${esc(t(`STT.Icons.group.${group}`))}</h4><div class="stt-icon-grid">`
+      + icons.map(icon => `<button type="button" class="stt-icon-choice${icon === current ? " active" : ""}" data-action="pickIcon"`
+        + ` data-icon="${esc(icon)}" aria-label="${esc(iconName(icon))}" aria-pressed="${icon === current}">${iconMarkup({icon, color})}</button>`)
+        .join("") + "</div></section>").join("");
+    list.scrollTop = scroll;
+    if ( focused ) list.querySelector(`[data-icon="${CSS.escape(focused)}"]`)?.focus({preventScroll: true});
+    for ( const button of panel.querySelectorAll("[data-action=pickColor]") ) {
+      const active = button.dataset.color === (color ?? "");
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    const any = panel.querySelector("[name=iconColor]");
+    any.classList.toggle("active", !!color && !Object.values(ICON_COLORS).includes(color));
+    any.value = color ?? "#8a5a3c";
+  }
+
+  /**
+   * Offer more pictures in the open sheet.
+   * @param {string[]} paths
+   */
+  #addOwnIcons(paths) {
+    const before = this.#ownIcons.size;
+    for ( const path of paths ) this.#ownIcons.add(path);
+    if ( this.#ownIcons.size !== before ) this.#renderIcons();
+  }
+
+  /**
+   * Give the field of the open sheet another icon or color and show it everywhere in the window.
+   * @param {{icon?: string, color?: string|null}} change
+   */
+  #setLook(change) {
+    if ( this.#iconsFor === null ) return;
+    const look = Object.assign(this.#lookTarget(), change);
+    const button = this.#iconButton(this.#iconsFor);
+    if ( button ) button.innerHTML = iconMarkup(look);
+    this.#renderIcons();
+    if ( look !== this.#draft ) this.updatePreview();
+  }
+
+  /** @this {FieldConfig} */
+  static #onOpenIcons(event, target) {
+    const id = FieldConfig.#fieldId(target) ?? "";
+    this.#setIcons(this.#iconsFor === id ? null : id);
+  }
+
+  /** @this {FieldConfig} */
+  static #onCloseIcons() {
+    const button = this.#iconButton(this.#iconsFor);
+    this.#setIcons(null);
+    button?.focus();
+  }
+
+  /** @this {FieldConfig} */
+  static #onPickIcon(event, target) {
+    const icon = cleanIcon(target.closest("[data-icon]")?.dataset.icon);
+    if ( icon ) this.#setLook({icon});
+  }
+
+  /** @this {FieldConfig} */
+  static #onPickColor(event, target) {
+    this.#setLook({color: cleanColor(target.dataset.color)});
+  }
+
+  /** @this {FieldConfig} */
+  static async #onUploadIcons() {
+    game.tooltip.deactivate();
+    const files = await FieldConfig.#chooseFiles({accept: imageExtensions().join(","), multiple: true});
+    if ( !files.length ) return;
+    const {paths, failed} = await uploadIcons(files);
+    if ( failed.length ) ui.notifications.warn(t("STT.Icons.uploadFailed", {name: failed.join(", ")}));
+    if ( !paths.length ) return;
+    this.#addOwnIcons(paths);
+    this.#setLook({icon: paths[0]});
+    this.element?.querySelector(".stt-icon-groups")?.scrollTo({top: 0});
+  }
+
+  /** @this {FieldConfig} */
+  static #onBrowseIcons() {
+    game.tooltip.deactivate();
+    const FilePicker = foundry.applications.apps.FilePicker.implementation;
+    new FilePicker({type: "image", current: cleanImage(this.#lookTarget().icon) ?? "", callback: path => {
+      const icon = cleanImage(path);
+      if ( !icon ) return;
+      this.#addOwnIcons([icon]);
+      this.#setLook({icon});
+    }}).render({force: true});
   }
 
   /**
@@ -551,7 +738,9 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       id: newCustomId(this.#fields.map(f => f.id)),
       label: box.querySelector("[name=customLabel]").value,
       path: normalizePath(box.querySelector("[name=customPath]").value),
-      format: box.querySelector("[name=customFormat]").value
+      format: box.querySelector("[name=customFormat]").value,
+      icon: this.#draft.icon,
+      color: this.#draft.color
     });
     if ( !custom ) {
       ui.notifications.warn(t("STT.Fields.invalidCustom"));
@@ -559,7 +748,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const field = customDefinition(custom, presetFor(game.system.id).id);
     this.#fields.push({...field, config: {...field.defaults, forms: {...field.defaults.forms}}});
-    this.#draft = {label: "", path: "", format: custom.format};
+    this.#draft = {label: "", path: "", format: custom.format, icon: DEFAULT_ICON, color: null};
     this.#setPicker(false);
     if ( !this.isSample ) {
       countFeature(MODULE_ID, "customField");
@@ -595,7 +784,7 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @this {FieldConfig} */
   static async #onImport() {
     this.#readForm();
-    const file = await FieldConfig.#chooseFile();
+    const [file] = await FieldConfig.#chooseFiles({accept: ".json,application/json"});
     if ( !file ) return;
     const parsed = parseImport(await file.text());
     if ( !parsed.ok ) {
@@ -616,16 +805,20 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Let the GM pick a file.
-   * @returns {Promise<File|null>}
+   * Let the GM pick files of the computer.
+   * @param {object} options
+   * @param {string} options.accept
+   * @param {boolean} [options.multiple=false]
+   * @returns {Promise<File[]>}   Empty when the GM cancels
    */
-  static #chooseFile() {
+  static #chooseFiles({accept, multiple=false}) {
     return new Promise(resolve => {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = ".json,application/json";
-      input.addEventListener("change", () => resolve(input.files?.[0] ?? null), {once: true});
-      input.addEventListener("cancel", () => resolve(null), {once: true});
+      input.accept = accept;
+      input.multiple = multiple;
+      input.addEventListener("change", () => resolve([...input.files]), {once: true});
+      input.addEventListener("cancel", () => resolve([]), {once: true});
       input.click();
     });
   }
@@ -637,10 +830,16 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static #changesMarkup(plan) {
     const columns = {enabled: "colShow", audience: "colAudience", tokens: "colTokens", display: "colLook"};
-    const what = key => (key.startsWith("forms.")
-      ? `${t("STT.Fields.colOthers")} (${t(`STT.Disposition.${key.slice(6)}`)})` : t(`STT.Fields.${columns[key]}`));
-    const value = v => (typeof v === "boolean" ? t(v ? "STT.Transfer.on" : "STT.Transfer.off") : t(`STT.Choice.${v}`));
-    const icon = change => `<i class="${esc(change.field?.icon ?? "fa-solid fa-circle")}" inert></i>`;
+    const what = key => {
+      if ( key === "icon" ) return t("STT.Icons.name");
+      return key.startsWith("forms.") ? `${t("STT.Fields.colOthers")} (${t(`STT.Disposition.${key.slice(6)}`)})`
+        : t(`STT.Fields.${columns[key]}`);
+    };
+    const value = (key, v) => {
+      if ( key === "icon" ) return iconMarkup(v, {label: iconName(v.icon)});
+      return esc(typeof v === "boolean" ? t(v ? "STT.Transfer.on" : "STT.Transfer.off") : t(`STT.Choice.${v}`));
+    };
+    const icon = change => iconMarkup(change.field);
     const rows = plan.changes.map(change => {
       const name = change.field ? esc(fieldLabel(change.field)) : "";
       switch ( change.kind ) {
@@ -650,8 +849,8 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
           + `<span class="stt-import-what">${esc(t("STT.Transfer.removedShort"))}</span></li>`;
         case "changed": return `<li data-kind="changed"><span class="stt-import-name">${icon(change)}${name}</span>`
           + `<span class="stt-import-what">${changeDetails(change).map(d => `<span>${esc(what(d.key))}: `
-          + (d.from === null ? "" : `<span class="stt-import-from">${esc(value(d.from))}</span> <i class="fa-solid fa-arrow-right" inert></i> `)
-          + `<strong>${d.to === null ? "" : esc(value(d.to))}</strong></span>`).join("")}</span></li>`;
+          + (d.from === null ? "" : `<span class="stt-import-from">${value(d.key, d.from)}</span> <i class="fa-solid fa-arrow-right" inert></i> `)
+          + `<strong>${d.to === null ? "" : value(d.key, d.to)}</strong></span>`).join("")}</span></li>`;
         default: return `<li data-kind="order"><span class="stt-import-name"><i class="fa-solid fa-arrows-up-down" inert></i>`
           + `${esc(t("STT.Transfer.order"))}</span></li>`;
       }

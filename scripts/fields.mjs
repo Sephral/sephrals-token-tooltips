@@ -3,6 +3,7 @@
  * in the GM's order and with the GM's settings. Pure functions: the caller passes the stored configuration.
  */
 
+import {DEFAULT_ICON, cleanColor, cleanIcon} from "./icons.mjs";
 import {CUSTOM_FORMATS, customReader, presetFor} from "./presets.mjs";
 import {choicesFor} from "./shortlists.mjs";
 import {AUDIENCES, FORM_KEYS, FORMS, TOKEN_SCOPES} from "./visibility.mjs";
@@ -43,8 +44,9 @@ export function normalizeConfig(raw, defaults=FALLBACK) {
 
 /**
  * A clean custom field, or null when it cannot be used.
- * @param {object} raw   {id, label, path, format}
- * @returns {{id: string, label: string, path: string, format: string}|null}
+ * @param {object} raw   {id, label, path, format, icon, color}
+ * @returns {{id: string, label: string, path: string, format: string, icon?: string, color?: string}|null}   Without an
+ *   icon when it is the usual one or cannot be used, without a color when it has none of its own
  */
 export function sanitizeCustom(raw) {
   const id = String(raw?.id ?? "");
@@ -52,7 +54,9 @@ export function sanitizeCustom(raw) {
   const path = String(raw?.path ?? "").trim();
   const format = CUSTOM_FORMATS.includes(raw?.format) ? raw.format : "text";
   if ( !/^custom-[a-z0-9]+$/.test(id) || !label || !/^[A-Za-z0-9_.-]+$/.test(path) ) return null;
-  return {id, label, path, format};
+  const icon = cleanIcon(raw?.icon);
+  const color = cleanColor(raw?.color);
+  return {id, label, path, format, ...((icon && (icon !== DEFAULT_ICON)) ? {icon} : {}), ...(color ? {color} : {})};
 }
 
 /**
@@ -71,13 +75,13 @@ export function newCustomId(taken, random=Math.random) {
 /**
  * The field definition of a custom field. A path the preset's shortlist knows names its keys (damage types, sizes)
  * the way the system does.
- * @param {{id: string, label: string, path: string, format: string}} custom
+ * @param {{id: string, label: string, path: string, format: string, icon?: string, color?: string}} custom
  * @param {string} [presetId="generic"]
  * @returns {object}
  */
 export function customDefinition(custom, presetId="generic") {
   return {id: custom.id, type: custom.format, label: custom.label, plainLabel: true, custom: true, path: custom.path,
-    icon: "fa-solid fa-tag", read: customReader(custom.path, custom.format, choicesFor(presetId, custom.path)),
+    icon: custom.icon ?? DEFAULT_ICON, color: custom.color ?? null, read: customReader(custom.path, custom.format, choicesFor(presetId, custom.path)),
     defaults: FALLBACK};
 }
 
@@ -136,7 +140,10 @@ export function toStored(fields) {
   const result = {order: fields.map(f => f.id), fields: {}, custom: []};
   for ( const field of fields ) {
     result.fields[field.id] = normalizeConfig(field.config, field.defaults);
-    if ( field.custom ) result.custom.push(sanitizeCustom({id: field.id, label: field.label, path: field.path, format: field.type}));
+    if ( field.custom ) {
+      result.custom.push(sanitizeCustom({id: field.id, label: field.label, path: field.path, format: field.type,
+        icon: field.icon, color: field.color}));
+    }
   }
   result.custom = result.custom.filter(Boolean);
   return result;

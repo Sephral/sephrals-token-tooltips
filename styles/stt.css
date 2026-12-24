@@ -225,6 +225,30 @@
   opacity: 0.85;
 }
 
+/* As wide as the icons of the font, so the labels stay in line */
+.stt-tooltip .stt-label .stt-icon-image {
+  width: 1em;
+  height: 1em;
+}
+
+/* An icon with a color of its own shows it in full */
+.stt-tooltip .stt-label i[style] {
+  opacity: 1;
+}
+
+/* A picture as an icon: as it is, or as a shape in the chosen color */
+.stt-icon-image {
+  flex: none;
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  border: none;
+  object-fit: contain;
+  vertical-align: -0.2em;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
 .stt-tooltip .stt-value {
   margin-left: auto;
   font-weight: 600;
@@ -391,6 +415,25 @@
   letter-spacing: 0.04em;
 }
 
+/* The headings stand on the line right above the rows: the five columns of the forms have a title of their own on top */
+.stt-field-columns {
+  align-items: end;
+  /* As wide as the border of the rows, so the dots stand right above each other */
+  border: 1px solid transparent;
+}
+
+.stt-col-others {
+  display: grid;
+  gap: 3px;
+}
+
+.stt-form-name {
+  color: var(--stt-ink);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
 .stt-field-list {
   flex: 1;
   min-height: 0;
@@ -415,8 +458,10 @@
   opacity: 0.6;
 }
 
-.stt-app[data-stt-theme="foundry"] .stt-field-on input[type="checkbox"]:not(:checked) {
-  box-shadow: 0 0 0 1px var(--stt-muted);
+/* An empty box is an outline in the shape of the ticked one: Foundry fills it with a dark color, which looked ticked */
+.stt-field-on input[type="checkbox"]:not(:checked) {
+  --checkbox-font-weight: 400;
+  --checkbox-background-color: var(--stt-muted);
 }
 
 .stt-field-on {
@@ -446,6 +491,46 @@
   color: var(--stt-accent);
 }
 
+/* The icon of an own field is a button. It takes no more room than the plain icon, so the names stay in line */
+.stt-app .window-content .stt-icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--stt-line);
+  border-radius: 6px;
+  background: var(--stt-soft);
+  color: var(--stt-accent);
+  font-size: 14px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.stt-app .stt-field-name > .stt-icon-button {
+  margin: 0 -4px;
+}
+
+.stt-icon-button .stt-icon-image {
+  width: 18px;
+  height: 18px;
+}
+
+.stt-app .window-content .stt-add > .stt-icon-button {
+  width: 30px;
+  height: 28px;
+}
+
+.stt-app .window-content .stt-icon-button:hover,
+.stt-app .window-content .stt-icon-button:focus-visible,
+.stt-app .window-content .stt-icon-button[aria-expanded="true"] {
+  border-color: var(--stt-accent);
+  background: var(--stt-accent-soft);
+}
+
 .stt-field-name small {
   display: block;
   color: var(--stt-muted);
@@ -456,7 +541,13 @@
   white-space: nowrap;
 }
 
-.stt-field-name code {
+/* Plain text without the box Foundry 13 draws around code, so a long path ends in an ellipsis instead of vanishing */
+.stt-app .stt-field-name code {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
   font-size: 10px;
 }
 
@@ -548,6 +639,11 @@
   gap: 2px;
 }
 
+/* Three buttons in the rows of own fields: narrow enough to stay clear of the choice of tokens */
+.stt-app .stt-field-move .stt-icon {
+  width: 20px;
+}
+
 .stt-app .stt-icon {
   flex: none;
   display: inline-grid;
@@ -579,7 +675,7 @@
 .stt-add {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto 130px auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr) auto 130px auto;
   gap: 6px;
   align-items: center;
   margin: 0;
@@ -720,11 +816,31 @@
 /*  Import of a field set                       */
 /* -------------------------------------------- */
 
+.stt-app.stt-import .window-content {
+  padding: 12px 14px 14px;
+}
+
+.stt-app.stt-import .form-footer button {
+  height: 32px;
+  border: 1px solid var(--stt-line);
+  border-radius: 6px;
+  background: var(--stt-soft);
+  color: var(--stt-ink);
+  white-space: nowrap;
+}
+
+.stt-app.stt-import .form-footer button.default,
+.stt-app.stt-import .form-footer button[autofocus] {
+  border-color: var(--stt-accent);
+  background: var(--stt-accent);
+  color: #fffaf0;
+}
+
 .stt-import .stt-import-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 2px 4px;
+  padding: 0;
   color: var(--stt-ink);
 }
 
@@ -835,6 +951,11 @@
 
 .stt-import .stt-import-what i { font-size: 0.8em; color: var(--stt-muted); }
 .stt-import .stt-import-from { color: var(--stt-muted); text-decoration: line-through; }
+
+/* Icons as values: large enough to tell apart */
+.stt-import .stt-import-from i,
+.stt-import .stt-import-what strong i { margin: 0 3px; font-size: 1.05em; }
+.stt-import .stt-import-what strong i { color: var(--stt-accent); }
 .stt-import li[data-kind="added"] .stt-import-what { color: var(--stt-good); }
 .stt-import li[data-kind="removed"] .stt-import-what { color: var(--stt-bad); }
 
@@ -843,7 +964,8 @@
 /* -------------------------------------------- */
 
 /* Opens above the add row (and its legend), over the field list */
-.stt-picker {
+.stt-picker,
+.stt-icon-sheet {
   position: absolute;
   left: 0;
   right: 0;
@@ -859,7 +981,8 @@
   box-shadow: var(--stt-shadow);
 }
 
-.stt-picker[hidden] {
+.stt-picker[hidden],
+.stt-icon-sheet[hidden] {
   display: none;
 }
 
@@ -999,6 +1122,196 @@
   color: var(--stt-muted);
   font-size: 12px;
   font-style: italic;
+}
+
+/* The sheet of icons for an own field */
+.stt-icon-sheet h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: none;
+  overflow: hidden;
+  color: var(--stt-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stt-icon-colors {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+  color: var(--stt-muted);
+  font-size: 12px;
+}
+
+.stt-app .window-content .stt-color {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--stt-paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--stt-line);
+  cursor: pointer;
+}
+
+.stt-app .window-content .stt-color:hover,
+.stt-app .window-content .stt-color:focus-visible,
+.stt-app .window-content .stt-color.active {
+  box-shadow: 0 0 0 2px var(--stt-ink);
+}
+
+.stt-app .window-content .stt-color-none,
+.stt-app .window-content .stt-sheet-button {
+  flex: none;
+  width: auto;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--stt-line);
+  border-radius: 6px;
+  background: var(--stt-soft);
+  color: var(--stt-ink);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.stt-app .window-content .stt-color-none {
+  height: 24px;
+  margin-right: 2px;
+  padding: 0 8px;
+}
+
+.stt-app .window-content .stt-color-none:hover,
+.stt-app .window-content .stt-color-none.active,
+.stt-app .window-content .stt-sheet-button:hover {
+  border-color: var(--stt-accent);
+  background: var(--stt-accent-soft);
+}
+
+.stt-app .window-content .stt-sheet-done {
+  border-color: var(--stt-accent);
+  background: var(--stt-accent);
+  color: #fffaf0;
+}
+
+.stt-app .window-content .stt-sheet-done:hover {
+  background: var(--stt-accent);
+  filter: brightness(1.08);
+}
+
+.stt-app .stt-icon-colors input[type="color"] {
+  flex: none;
+  width: 30px;
+  height: 24px;
+  margin-left: 2px;
+  padding: 2px;
+  border: 1px solid var(--stt-line);
+  border-radius: 6px;
+  background: var(--stt-field);
+  cursor: pointer;
+}
+
+.stt-app .stt-icon-colors input[type="color"].active {
+  border-color: var(--stt-ink);
+}
+
+.stt-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 38px);
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.stt-app .window-content .stt-icon-choice {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--stt-ink);
+  font-size: 17px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.stt-icon-choice .stt-icon-image {
+  width: 22px;
+  height: 22px;
+}
+
+/* Pictures as they are may be white or black, both show on a middle tone */
+.stt-app .window-content .stt-icon-choice:has(> img) {
+  background: rgb(128 116 104 / 0.45);
+}
+
+.stt-app .window-content .stt-icon-choice:hover,
+.stt-app .window-content .stt-icon-choice:focus-visible {
+  border-color: var(--stt-line);
+  background: var(--stt-soft);
+}
+
+.stt-app .window-content .stt-icon-choice.active {
+  border-color: var(--stt-accent);
+  background: var(--stt-accent-soft);
+  color: var(--stt-accent);
+}
+
+/* Small screens: less padding and smaller letters, so the names, the arrows and the trash can fit without scrolling */
+@media (max-width: 1365px) {
+  .stt-fields-shell {
+    grid-template-columns: minmax(0, 1fr) 224px;
+  }
+
+  .stt-fields-main,
+  .stt-preview {
+    padding-inline: 8px;
+  }
+
+  .stt-field-columns,
+  .stt-field {
+    grid-template-columns: 24px minmax(150px, 1fr) 142px 480px 114px 58px;
+    padding-inline: 6px;
+  }
+
+  .stt-field-name {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .stt-app .stt-field-name > .stt-icon-button {
+    width: 22px;
+    height: 22px;
+    margin: 0 -2px;
+    font-size: 12px;
+  }
+
+  .stt-app .stt-form select {
+    padding-left: 4px;
+  }
+
+  .stt-app .stt-field > select {
+    padding: 0 15px 0 6px;
+    font-size: 11px;
+    background-position: calc(100% - 9px) 50%, calc(100% - 5px) 50%;
+  }
+
+  .stt-app .stt-field-move .stt-icon {
+    width: 18px;
+  }
 }
 
 /* The column of the switches is narrow: an eye instead of the word */

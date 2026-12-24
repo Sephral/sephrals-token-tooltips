@@ -5,6 +5,7 @@
 import {esc, fieldLabel, setting, t} from "./config.mjs";
 import {activeFields} from "./fields.mjs";
 import {buildRows} from "./format.mjs";
+import {iconMarkup} from "./icons.mjs";
 import {presetFor} from "./presets.mjs";
 import {readField} from "./reader.mjs";
 import {isObjectPile, nameVisible, resolveForm, seesAsOwner, tooltipAllowed} from "./visibility.mjs";
@@ -104,7 +105,7 @@ function valueMarkup(row) {
 export function tooltipMarkup(data) {
   const name = data.name ? `<div class="stt-name">${esc(data.name)}</div>` : "";
   const rows = data.rows.map(row => {
-    const icon = row.icon ? `<i class="${esc(row.icon)}" inert></i>` : "";
+    const icon = row.icon ? iconMarkup(row) : "";
     const label = row.kind === "icons" ? "" : `<span class="stt-label">${icon}${esc(row.label)}</span>`;
     return `<div class="stt-row" data-field="${esc(row.id)}" data-kind="${esc(row.kind)}"`
       + `${row.tone ? ` data-tone="${esc(row.tone)}"` : ""}${row.nowrap ? " data-nowrap" : ""}>${label}${valueMarkup(row)}</div>`;

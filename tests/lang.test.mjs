@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {CUSTOM_FORMATS, PRESETS} from "../scripts/presets.mjs";
+import {ICON_COLORS, ICON_GROUPS} from "../scripts/icons.mjs";
 import {GROUPS} from "../scripts/shortlists.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -62,6 +63,8 @@ test("every key used by scripts, templates and presets exists", async () => {
     used.add(`STT.SETTINGS.${key}.hint`);
   }
   // Keys built from parts
+  for ( const group of ["own", ...ICON_GROUPS.map(g => g.group)] ) used.add(`STT.Icons.group.${group}`);
+  for ( const color of Object.keys(ICON_COLORS) ) used.add(`STT.Icons.color.${color}`);
   for ( const preset of Object.values(PRESETS) ) {
     used.add(`STT.Preset.${preset.id}`);
     for ( const field of preset.fields ) {

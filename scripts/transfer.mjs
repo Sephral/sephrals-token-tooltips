@@ -98,6 +98,10 @@ export function planImport({systemId, presetId, current, imported, mode, registe
         renamed.set(entry.id, id);
         custom.push({...entry, id});
       }
+      // The same field with another icon: the file's icon and color count, a file without both keeps those of the window
+      else if ( entry.icon || entry.color ) {
+        custom[custom.indexOf(have)] = sanitizeCustom({...have, icon: entry.icon, color: entry.color});
+      }
     }
     const rename = id => renamed.get(id) ?? id;
     const fields = {...before.fields};
@@ -137,10 +141,13 @@ export function diffFields(before, after) {
   return changes;
 }
 
+/** The icon of a field with its color. */
+const lookOf = field => ({icon: field.icon, color: field.color ?? null});
+
 /**
  * Each changed setting of a changed field with its value before and after, for the import preview.
  * @param {{field: object, before?: object, what: string[]}} change
- * @returns {Array<{key: string, from: string|boolean, to: string|boolean}>}
+ * @returns {Array<{key: string, from: string|boolean|object, to: string|boolean|object}>}   An icon as {icon, color}
  */
 export function changeDetails(change) {
   if ( !change?.before || !change.field ) return (change?.what ?? []).map(key => ({key, from: null, to: null}));
@@ -148,13 +155,14 @@ export function changeDetails(change) {
   const y = normalizeConfig(change.field.config, change.field.defaults);
   return change.what.map(key => {
     if ( key.startsWith("forms.") ) return {key, from: x.forms[key.slice(6)], to: y.forms[key.slice(6)]};
+    if ( key === "icon" ) return {key, from: lookOf(change.before), to: lookOf(change.field)};
     return {key, from: x[key], to: y[key]};
   });
 }
 
 /**
- * What differs between the configuration of two versions of a field: "enabled", "audience", "tokens", "display" and the forms
- * (only when the field is for everyone on either side, otherwise they are not used).
+ * What differs between two versions of a field: "enabled", "audience", "tokens", "display", the "icon" of an own field (with its color) and
+ * the forms (only when the field is for everyone on either side, otherwise they are not used).
  * @param {object} a   Definition with config
  * @param {object} b
  * @returns {string[]}
@@ -170,5 +178,9 @@ export function configChanges(a, b) {
     for ( const key of FORM_KEYS ) if ( x.forms[key] !== y.forms[key] ) what.push(`forms.${key}`);
   }
   if ( x.display !== y.display ) what.push("display");
+  if ( a.custom && b.custom ) {
+    const [before, after] = [lookOf(a), lookOf(b)];
+    if ( (before.icon !== after.icon) || (before.color !== after.color) ) what.push("icon");
+  }
   return what;
 }

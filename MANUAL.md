@@ -102,8 +102,8 @@ Open *Configure fields* in the module settings (GM). Each field has:
 * **Show:** the field is part of the tooltip at all.
 * **Who sees it:** *GM only*, *GM, owners, observers* or *Everyone*. The GM, the owners and the observers of a token always see the exact value when the field is meant for them. Observers are players with the permission *Observer* for the token's actor: they can open its whole sheet anyway. *Limited* permission counts as everyone else.
 * **Shown on:** *All tokens*, *Player characters* or *NPCs*. A field for player characters only is left out on every other token, for the GM and the owners too. Use it when your NPCs are not built out and their AC or other values would be wrong. A player character is an actor that a player owns, the same test as for party members below. Fields stay on all tokens unless you change it.
-* **Everyone else sees it:** only for *Everyone*. One choice for party members and one per token disposition (friendly, neutral, hostile, secret): *Exact*, *Described* (the health word) or *Hidden*.
-* **Party members** are the tokens of player characters: an actor that a player owns. The other players see them in the form of the *Party member* column, whatever the token's disposition. Set it to *Described* in the HP row and the players only see how their companions are doing, not their numbers. Friendly NPCs keep the *Friendly* column. By default party members show like friendly tokens.
+* **Everyone else sees it:** only for *Everyone*. One choice for party members and one per token disposition: *Exact*, *Described* (the health word) or *Hidden*. Each has a column with a heading, and the dot in front of every choice repeats the color of its column: blue is *Party*, green is *Friendly*, yellow is *Neutral*, red is *Hostile* and purple is *Secret*.
+* **Party members** are the tokens of player characters: an actor that a player owns. The other players see them in the form of the *Party* column, whatever the token's disposition. Set it to *Described* in the HP row and the players only see how their companions are doing, not their numbers. Friendly NPCs keep the *Friendly* column. By default party members show like friendly tokens.
 * **Look:** for fields with a maximum, *Bar and numbers*, *Bar* or *Numbers*.
 
 The arrows change the order. *Reset to defaults* brings the preset back and removes your own fields, nothing changes before *Save*.
@@ -136,11 +136,20 @@ The formats:
 * *Resource*: an object with `value` and `max`, shown as bar or numbers and with health words. *Count*: like a resource, but a higher value is worse.
 * *Die*: a die size such as d8, or d8+1 for a Savage Worlds trait.
 
+Every own field has an icon in front of its label, a tag at first. Click the icon at the start of the row to choose another one before you add the field, or click the icon of an own field in the list to change it later. A sheet opens over the list:
+
+* **Icons:** a click on one of the 144 icons takes it. The preview shows a field of the list with it right away. *Done*, Escape or a click beside the sheet closes it.
+* **Color:** nine colors that are readable on the light and the dark tooltips, or any other color. *Default* returns to the color of the tooltip.
+* **Upload…** takes one or more pictures from your computer. They land in `worlds/<world>/sephrals-token-tooltips/icons`, and larger ones are scaled down to 128 pixels and saved as WebP. SVG, GIF and APNG files stay as they are. Uploaded icons stay in the sheet for every field, a file you no longer want can be deleted on the server.
+* **Browse…** takes a picture that is already on the server, for example one of Foundry's own icons.
+
+A picture without a color shows as it is. With a color it becomes a shape in that color, which suits drawings with a transparent background, for example the white icons of Foundry. *Upload…* and *Browse…* need the Foundry permissions to upload and to browse files. The icons of the preset's fields and of fields from other modules stay as they are.
+
 Own fields start for the GM, owners and observers. The trash can removes them.
 
 ### Export and import
 
-*Export* at the bottom of the field window saves the fields of this system as a JSON file: which fields show, their order, audience, forms and look, and your own fields with their data paths. No token values are in it. *Import* reads such a file and shows first what would change: new own fields, fields that are removed, changed settings per field (show, who sees it, forms, look) and a changed order. Then you choose:
+*Export* at the bottom of the field window saves the fields of this system as a JSON file: which fields show, their order, audience, forms and look, and your own fields with their data paths, icons and colors. No token values are in it. Of a picture used as an icon the file holds the path only, so in another world the picture has to lie at the same path. *Import* reads such a file and shows first what would change: new own fields, fields that are removed, changed settings per field (show, who sees it, forms, look, the icon of an own field) and a changed order. Then you choose:
 
 * **Merge:** fields the file does not mention stay as they are. Own fields of the file are added, and one whose id is already in use for another own field gets a new id.
 * **Replace:** the file decides everything. Fields it does not mention return to their defaults and own fields that are not in the file are removed.
