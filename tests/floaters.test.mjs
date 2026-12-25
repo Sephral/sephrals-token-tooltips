@@ -5,7 +5,8 @@ import {__test__} from "../scripts/floaters.mjs";
 import {resolveForm} from "../scripts/visibility.mjs";
 import {PRESETS} from "../scripts/presets.mjs";
 
-const {SOURCES, parseOwnText, stateOf, changeOf, changeWord, floaterFor, drawsOwn, replacesOwn, sourceFor, QUIET_KEYS} = __test__;
+const {SOURCES, parseOwnText, stateOf, changeOf, changeWord, floaterFor, drawsOwn, replacesOwn, sourceFor, QUIET_KEYS, settle,
+  textAnimations} = __test__;
 const word = key => `<${key}>`;
 const lang = name => JSON.parse(readFileSync(new URL(`../lang/${name}.json`, import.meta.url), "utf8"));
 
@@ -131,4 +132,24 @@ test("every description has a text in both languages", () => {
     const used = new Set([-1, -8, -14, -30, 2, 8, 20].map(d => changeWord({delta: d, max: 40, after: 20})));
     for ( const key of used ) assert.ok(texts[key]);
   }
+});
+
+test("a text that outlives its scene fails in silence, any other failure is passed on", async () => {
+  let scenes = 0;
+  const count = () => scenes;
+  const late = settle(new Promise((_, no) => setTimeout(() => no(new Error("reading 'off'")), 5)), count);
+  scenes++;
+  assert.equal(await late, undefined);
+  await assert.rejects(settle(Promise.reject(new Error("broken")), count), /broken/);
+  assert.equal(await settle(Promise.resolve(7), count), 7);
+});
+
+test("only the animations of floating texts are ended with the scene", () => {
+  const text = {text: true};
+  const key = Symbol("CanvasAnimation");
+  const animations = {[key]: {attributes: [{parent: text}, {parent: text}], id: "text"},
+    token: {attributes: [{parent: {}}], id: "token"}, mixed: {attributes: [{parent: text}, {parent: {}}], id: "mixed"},
+    empty: {attributes: [], id: "empty"}};
+  assert.deepEqual(textAnimations(animations, p => p.text === true).map(a => a.id), ["text"]);
+  assert.deepEqual(textAnimations(undefined, () => true), []);
 });

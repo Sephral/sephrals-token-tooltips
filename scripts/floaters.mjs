@@ -274,6 +274,45 @@ function tokenAt(origin) {
   return best;
 }
 
+/** Counts how often a scene was taken down: a text that began before belongs to a scene that is gone. */
+let takenDown = 0;
+
+/**
+ * Foundry goes on with a floating text after its scene was taken down and fails on the destroyed text. Nobody waits for
+ * such a text any more, so the failure is dropped. A failure while the scene is still there is passed on.
+ * @param {Promise} floating
+ * @param {() => number} [count]
+ * @returns {Promise}
+ */
+function settle(floating, count=() => takenDown) {
+  const before = count();
+  return Promise.resolve(floating).catch(err => {
+    if ( count() === before ) throw err;
+  });
+}
+
+/**
+ * The animations of floating texts among all running ones. Foundry ends every animation before it takes a scene down,
+ * but a text that is still fading in then starts to scroll and would move on without its scene.
+ * @param {object} animations           The running animations, by name or symbol
+ * @param {(parent: object) => boolean} isText
+ * @returns {object[]}
+ */
+function textAnimations(animations, isText) {
+  return Reflect.ownKeys(animations ?? {}).map(key => animations[key])
+    .filter(animation => animation?.attributes?.length && animation.attributes.every(a => isText(a.parent)));
+}
+
+/** The scene is about to go: end the texts that are still floating. */
+function onTearDown() {
+  takenDown++;
+  const PreciseText = foundry.canvas?.containers?.PreciseText;
+  if ( !PreciseText ) return;
+  for ( const animation of textAnimations(foundry.canvas.animation?.CanvasAnimation?.animations, p => p instanceof PreciseText) ) {
+    animation.resolve?.(false);
+  }
+}
+
 /**
  * Float a text from a token without the interception looking at it.
  * @param {Token} token
@@ -283,6 +322,7 @@ function tokenAt(origin) {
 function float(token, text, {fill, fontSize}) {
   inside = true;
   try {
+    // The interception takes care of a text that outlives its scene
     canvas.interface.createScrollingText(token.center, text, {anchor: CONST.TEXT_ANCHOR_POINTS.TOP, fontSize, fill,
       stroke: 0x000000, strokeThickness: 4, jitter: 0.25});
   } finally {
@@ -295,7 +335,7 @@ function float(token, text, {fill, fontSize}) {
  * following the rules of the health field.
  */
 function intercept(origin, content, options={}) {
-  const pass = () => original.call(this, origin, content, options);
+  const pass = () => settle(original.call(this, origin, content, options));
   try {
     if ( inside || !canvas?.ready ) return pass();
     const src = source();
@@ -315,7 +355,7 @@ function intercept(origin, content, options={}) {
     const was = {...now, value: now.value - parsed.amount, temp: now.temp};
     const floater = floaterFor("descriptive", changeOf(was, now), {word: key => t(`STT.Floater.${key}`)});
     if ( !floater ) return Promise.resolve();
-    return original.call(this, origin, floater.text, {...options, fontSize: Math.min(options.fontSize ?? 32, 36)});
+    return settle(original.call(this, origin, floater.text, {...options, fontSize: Math.min(options.fontSize ?? 32, 36)}));
   } catch(err) {
     console.warn(`${MODULE_ID} | The floating number could not be adapted`, err);
     return pass();
@@ -375,6 +415,7 @@ export function registerFloaters() {
     Interface.prototype.createScrollingText = intercept;
   }
   Hooks.on("canvasReady", seed);
+  Hooks.on("canvasTearDown", onTearDown);
   Hooks.on("createToken", doc => {
     if ( doc.parent === canvas?.scene ) setTimeout(() => track(doc), 0);
   });
@@ -400,4 +441,4 @@ export function interceptionInstalled() {
 }
 
 export const __test__ = {QUIET_KEYS, SOURCES, MODES, COLORS, sourceFor, parseOwnText, stateOf, changeOf, changeWord, floaterFor,
-  drawsOwn, replacesOwn};
+  drawsOwn, replacesOwn, settle, textAnimations};
