@@ -2,6 +2,7 @@ import {MODULE_ID, TESTED_VERSIONS, openSettings, setting} from "./config.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {openFields, refreshPreview} from "./fields-app.mjs";
 import {registerFloaters} from "./floaters.mjs";
 import {sampleWindows} from "./sample-windows.mjs";
@@ -16,6 +17,7 @@ import {registerUsage} from "./usage.mjs";
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{id: "fields", title: "STT.Fields.title", icon: "fa-solid fa-message", category: "scene", order: 60, visible: () => game.user.isGM, open: () => openFields()}]});
   registerSettings({
     language: value => changeLanguage(value, redraw),
     redraw,
