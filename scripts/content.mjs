@@ -86,6 +86,9 @@ function valueMarkup(row) {
       + `${row.text ? `<span class="stt-value">${esc(row.text)}</span>` : ""}`;
     case "icons": return `<span class="stt-effects">${row.items.map(item => `<span class="stt-effect">`
       + `${item.img ? `<img src="${esc(item.img)}" alt="">` : ""}<span>${esc(item.name)}</span></span>`).join("")}</span>`;
+    case "slots": return `<span class="stt-value stt-slots" data-count="${Math.min(row.items.filter(i => !i.name).length, 3)}">${row.items.map(item => `<span class="stt-slot"`
+      + `${item.spent ? " data-spent" : ""}${item.name ? " data-named" : ""}>${item.name ? `<span class="stt-slot-name">${esc(item.name)}</span>` : ""}`
+      + `${item.level ? `<span class="stt-slot-level">${item.level}</span>` : ""}<span class="stt-slot-count">${esc(item.text)}</span></span>`).join("")}</span>`;
     default: {
       // A line that never breaks keeps its parts apart, so that the narrow preview of the field window can break it
       // between two parts instead of inside one ("Geruchssinn" and "30 ft" on two lines)

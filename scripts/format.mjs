@@ -169,6 +169,26 @@ export function formatEffects(effects) {
 }
 
 /**
+ * Spell slots, one entry per level: how many are left of how many. Slots of the usual kind have no name, pact magic and
+ * other kinds bring theirs. Used up levels stay in the list and are marked.
+ * @param {Array<{level: number, value: *, max: *, type?: string, label?: string}>} slots
+ * @param {Function} labelOf   Label for a kind of slot
+ * @returns {object|null}
+ */
+export function formatSlots(slots, labelOf) {
+  const items = [];
+  for ( const slot of Array.isArray(slots) ? slots : [] ) {
+    const max = toNumber(slot?.max);
+    if ( !(max > 0) ) continue;
+    const value = toNumber(slot.value) ?? 0;
+    const name = slot.label ?? (((slot.type ?? "spell") === "spell") ? "" : labelOf(slot.type));
+    items.push({level: toNumber(slot.level) || null, text: `${value} / ${max}`, name, spent: value <= 0});
+  }
+  if ( !items.length ) return null;
+  return {kind: "slots", items, text: items.map(i => [i.name, i.level && `${i.level}:`, i.text].filter(Boolean).join(" ")).join(", ")};
+}
+
+/**
  * A modifier with its sign: +2, 0, -1.
  * @param {*} value
  * @returns {string|null}
@@ -255,6 +275,7 @@ export function formatValue(field, value, form, t) {
     case "movement": return formatMovement(value, labelOf("Move"));
     case "senses": return formatMovement(value, labelOf("Sense"));
     case "defenses": return formatDefenses(value, labelOf("Defense"), field.config?.display === "long" ? "long" : "short");
+    case "slots": return formatSlots(value, labelOf("Slots"));
     case "effects": return formatEffects(value);
     case "cr": {
       const text = formatCr(value);

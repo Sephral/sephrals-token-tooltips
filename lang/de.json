@@ -218,7 +218,11 @@
       "distance": "Entfernung",
       "elevation": "Höhe",
       "hitchance": "Trefferchance",
+      "slots": "Plätze je Grad",
       "defenses": "Verteidigungswerte"
+    },
+    "Slots": {
+      "pact": "Pakt"
     },
     "Disposition": {
       "party": "Gruppe",
@@ -258,6 +262,7 @@
       "passiveInsight": "Motiv erkennen (passiv)",
       "passiveInvestigation": "Nachforschungen (passiv)",
       "spellDc": "Zauber-SG",
+      "spellSlots": "Zauberplätze",
       "inspiration": "Inspiration",
       "senses": "Sinne",
       "heroPoints": "Heldenpunkte",
@@ -500,6 +505,8 @@
       "HitChancePlayer": "Trefferchance als Spieler",
       "HitChanceNote": "Ari greift mit dem Langschwert an. Die SL sieht die genaue Chance gegen alle.",
       "HitChancePlayerNote": "Ari greift mit dem Langschwert an. Ein Spieler sieht die genaue Chance gegen Freunde und ein Wort gegen feindliche Figuren.",
+      "Slots": "Zauberplätze",
+      "SlotsNote": "Mit eingeschaltetem Feld Zauberplätze: was von jedem Grad übrig ist, den ein Held hat. Ein aufgebrauchter Grad ist grau.",
       "Pinned": "Angepinnte Tooltips",
       "PinnedNote": "Angepinnte Tooltips bleiben neben ihrem Token, folgen ihm und zeigen immer die aktuellen Werte. Mit der Nadel löst du sie.",
       "Tips": "Tipps (Wusstest du?)"

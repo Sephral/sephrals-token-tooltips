@@ -159,3 +159,16 @@ test("senses like speeds, with their own names", () => {
   assert.deepEqual(formatValue({type: "senses"}, [{type: "darkvision", value: 60, units: "ft"},
     {type: "echo", value: 10, units: "ft"}], "exact", tt), {kind: "text", text: "darkvision 60 ft, echo 10 ft", nowrap: true});
 });
+
+test("spell slots: one entry per level, pact magic by its name, spent levels marked", () => {
+  const t = key => (key === "STT.Slots.pact" ? "Pact" : key);
+  const slots = [{level: 1, value: 5, max: 4, type: "spell"}, {level: 2, value: 0, max: 3, type: "spell"},
+    {level: 3, value: 1, max: 2, type: "pact"}, {level: 1, value: 1, max: 1, type: "psi", label: "Psionics"}];
+  const content = formatValue({type: "slots"}, slots, "exact", t);
+  assert.equal(content.kind, "slots");
+  assert.deepEqual(content.items, [{level: 1, text: "5 / 4", name: "", spent: false}, {level: 2, text: "0 / 3", name: "", spent: true},
+    {level: 3, text: "1 / 2", name: "Pact", spent: false}, {level: 1, text: "1 / 1", name: "Psionics", spent: false}]);
+  assert.equal(content.text, "1: 5 / 4, 2: 0 / 3, Pact 3: 1 / 2, Psionics 1: 1 / 1");
+  assert.equal(formatValue({type: "slots"}, [{level: 1, value: 0, max: 0}], "exact", t), null);
+  assert.equal(describable({type: "slots"}), false);
+});

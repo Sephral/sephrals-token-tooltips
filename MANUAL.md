@@ -26,7 +26,7 @@ Some values are often needed in play but not at every table. They are part of th
 
 | System | Switched off until you tick them |
 | --- | --- |
-| D&D 5e | Passive Insight, passive Investigation, spell save DC (only actors that cast spells), inspiration (characters, shows *Yes*) and senses (darkvision, blindsight, tremorsense, truesight with their range). Inspiration is for everyone with the party and friendly tokens, the others for the GM, owners and observers |
+| D&D 5e | Passive Insight, passive Investigation, spell save DC (only actors that cast spells), spell slots (see below), inspiration (characters, shows *Yes*) and senses (darkvision, blindsight, tremorsense, truesight with their range). Inspiration is for everyone with the party and friendly tokens, the others for the GM, owners and observers |
 | Pathfinder 2e | Hero Points (characters), Focus Points (only with a maximum above zero), class DC |
 | Savage Worlds | Running die, Power Points (only with a maximum above zero), rank |
 | Crucible | Action points, focus, heroism |
@@ -39,6 +39,8 @@ Some values are often needed in play but not at every table. They are part of th
 The presets of Daggerheart, Call of Cthulhu 7th Edition, Shadowdark, Project FU, Shadowrun 6th Edition, Dolmenwood and RuneQuest were written from the data models of the system releases listed under [Compatibility](#compatibility). Daggerheart counts hit points and stress as marked boxes, so a higher value is worse, and the health word follows the unmarked share.
 
 Pathfinder 1e shows armor class and CMD short in one line, 18 (T 12, FF 16), or spelled out like a stat block (18, touch 12, flat footed 16) when the GM picks *Spelled out* under *Look*. Every speed stands in one line, modes of 0 left out. Distances follow the units of the world (feet or meters, as the system converts them), and a challenge rating of a third reads 1/3. The system floats its own health changes, so floating numbers leave them alone. The preset was tested with Pathfinder 1e 11.11, which runs on Foundry 12 and 13.
+
+Spell slots (D&D 5e) show every level the actor has slots for, each with its level in front of what is left of how many, 3 / 4. Levels without any slots stay out, and an actor that has none at all gets no line. A level with no slots left turns gray. Pact magic stands on its own line by its name with the level of its slots, and more slots than usual show as they are, 5 / 4. The values are the ones the system keeps on the sheet, also an override by the GM, and an open tooltip follows them at once.
 
 Several speeds, senses or defense values stay on one line: the tooltip grows a little for them instead of breaking a value in two. Tooltips keep clear of the scene controls and the sidebar.
 

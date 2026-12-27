@@ -218,7 +218,11 @@
       "distance": "Distance",
       "elevation": "Elevation",
       "hitchance": "Hit chance",
+      "slots": "Slots per level",
       "defenses": "Defense values"
+    },
+    "Slots": {
+      "pact": "Pact"
     },
     "Disposition": {
       "party": "Party",
@@ -258,6 +262,7 @@
       "passiveInsight": "Passive Insight",
       "passiveInvestigation": "Passive Investigation",
       "spellDc": "Spell save DC",
+      "spellSlots": "Spell slots",
       "inspiration": "Inspiration",
       "senses": "Senses",
       "heroPoints": "Hero Points",
@@ -500,6 +505,8 @@
       "HitChancePlayer": "Hit chance as a player",
       "HitChanceNote": "Ari attacks with the longsword. The GM sees the exact chance against everyone.",
       "HitChancePlayerNote": "Ari attacks with the longsword. A player sees the exact chance against friends and a word against hostile tokens.",
+      "Slots": "Spell slots",
+      "SlotsNote": "With the field Spell slots switched on: what is left of every level a hero has. A level without slots left is gray.",
       "Pinned": "Pinned tooltips",
       "PinnedNote": "Pinned tooltips stay next to their token, follow it and keep their values up to date. The pin lets go.",
       "Tips": "Tips (Did you know?)"

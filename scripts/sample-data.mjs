@@ -6,12 +6,13 @@
 
 import {d20Chance, degreeChance} from "./hitchance.mjs";
 
-/** What each member of the cast shows in the tooltip: hit points now and at most, armor, speed, level or challenge. */
+/** What each member of the cast shows in the tooltip: hit points now and at most, armor, speed, level or challenge, spell
+ * slots left and at most from the first level on. */
 export const STATES = {
   ari: {hp: 31, max: 44, ac: 18, walk: 30, level: 5, status: []},
-  mira: {hp: 28, max: 28, ac: 12, walk: 30, level: 5, status: []},
-  tovin: {hp: 14, max: 36, ac: 17, walk: 25, level: 5, status: ["poisoned"]},
-  sela: {hp: 6, max: 32, ac: 15, walk: 35, level: 5, status: ["prone"]},
+  mira: {hp: 28, max: 28, ac: 12, walk: 30, level: 5, status: [], slots: [[3, 4], [2, 3], [0, 2]]},
+  tovin: {hp: 14, max: 36, ac: 17, walk: 25, level: 5, status: ["poisoned"], slots: [[1, 4], [3, 3], [1, 2]]},
+  sela: {hp: 6, max: 32, ac: 15, walk: 35, level: 5, status: ["prone"], slots: [[2, 4], [1, 2]]},
   troll: {hp: 50, max: 84, ac: 15, walk: 30, cr: 5, status: []},
   bandit1: {hp: 4, max: 16, ac: 12, walk: 30, cr: 0.125, status: ["prone"]},
   bandit2: {hp: 16, max: 16, ac: 12, walk: 30, cr: 0.125, status: []},
@@ -54,6 +55,8 @@ export function actorData(member, systemId, types = []) {
       skills: {prc: {value: 1}}
     };
     if ( !party ) system.details = {cr: state.cr};
+    // An override sets the maximum without a class that casts
+    if ( state.slots ) system.spells = Object.fromEntries(state.slots.map(([value, override], i) => [`spell${i + 1}`, {value, override}]));
     const items = party ? [{name: member.role ?? "Fighter", type: "class", system: {levels: state.level}}] : [];
     return {name: member.name, img: member.img, type: party ? "character" : "npc", system, items};
   }

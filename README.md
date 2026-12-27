@@ -17,7 +17,7 @@
 * **Floating numbers, per audience:** damage and healing float up from the token, exact for friends, described for foes ("a scratch", "badly hurt"), and on request in place of the system's own numbers.
 * **Observers see like owners:** a player who may observe a character sees its tooltip just like its owner.
 * **Ready for your system:** presets for D&D 5e, Pathfinder 2e and 1e, Savage Worlds, Crucible, Daggerheart, Call of Cthulhu and more. Any other system shows the token bars and conditions right away.
-* **More when you need it:** values often needed in play, such as passive Insight, the spell save DC or hero points, wait in the list for a tick.
+* **More when you need it:** values often needed in play, such as passive Insight, the spell slots left or hero points, wait in the list for a tick.
 * **Your own values with a click:** pick from the common values of your system or from every value of a token, see its current value and add it.
 * **Live preview:** see a token as the GM, as its owner, as another player and as a party member before you save.
 * **Hit chance on request:** the tooltip can tell how likely your hero is to hit the token you point at, exact for the GM and as a word for players if you wish. It stays off until you switch it on.

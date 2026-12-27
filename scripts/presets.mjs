@@ -148,6 +148,28 @@ export function dnd5eSpellDc({actor}) {
 }
 
 /**
+ * The spell slots of a dnd5e actor: every kind of slot it has at all, spent ones too, by level. dnd5e keeps one entry
+ * per level (spell1 to spell9) and one for pact magic, whose slots all have the same level. Other modules may add kinds
+ * of their own (CONFIG.DND5E.spellcasting), they keep the name they bring.
+ * @param {{actor: object}} data
+ * @returns {Array<{level: number, value: number, max: number, type: string, label?: string}>|null}
+ */
+export function dnd5eSpellSlots({actor}) {
+  const list = [];
+  for ( const [key, slot] of Object.entries(getPath(actor, "system.spells") ?? {}) ) {
+    const max = Number(slot?.max);
+    if ( !(max > 0) ) continue;
+    const type = slot.type ?? key.replace(/\d+$/, "");
+    const level = Number(slot.level ?? key.match(/\d+$/)?.[0]) || 0;
+    list.push({level, value: Number(slot.value) || 0, max, type,
+      ...(["spell", "pact"].includes(type) || !slot.label ? {} : {label: slot.label})});
+  }
+  const rank = slot => (slot.type === "spell" ? 0 : (slot.type === "pact" ? 1 : 2));
+  list.sort((a, b) => (rank(a) - rank(b)) || (a.level - b.level));
+  return list.length ? list : null;
+}
+
+/**
  * The cover a dnd5e actor has: the status of the system (half, three quarters or total cover), by its name.
  * @param {{actor: object, env: object}} data
  * @returns {string|null}
@@ -190,6 +212,8 @@ const DND5E = {
       icon: "fa-solid fa-magnifying-glass", path: "system.skills.inv.passive", defaults: defaults("owner", NONE, false)},
     {id: "spellDc", type: "number", label: "STT.Field.spellDc", icon: "fa-solid fa-wand-sparkles",
       path: "system.attributes.spell.dc", read: dnd5eSpellDc, defaults: defaults("owner", NONE, false)},
+    {id: "spellSlots", type: "slots", label: "STT.Field.spellSlots", icon: "fa-solid fa-book-sparkles",
+      read: dnd5eSpellSlots, defaults: defaults("owner", NONE, false)},
     {id: "inspiration", type: "text", label: "STT.Field.inspiration", icon: "fa-solid fa-sun", actorTypes: ["character"],
       path: "system.attributes.inspiration", defaults: defaults("everyone", NONE, false)},
     {id: "senses", type: "senses", label: "STT.Field.senses", icon: "fa-solid fa-moon", read: dnd5eSenses,

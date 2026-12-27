@@ -90,10 +90,11 @@ function tooltipElement(token, role, fields, env = null) {
  * @param {boolean} [options.compact]   The look of all tooltips at once
  * @param {string} [options.note]       A line above the tooltips
  * @param {boolean} [options.indicator] The note of the toggled key
+ * @param {boolean} [options.slots]     The field of the spell slots switched on (D&D 5e)
  * @param {boolean} [options.pinned]    The look of pinned tooltips with their pin
  * @returns {HTMLElement}
  */
-function tooltipsBody(role, {compact = false, note = "", indicator = false, hitChance = false, pinned = false} = {}) {
+function tooltipsBody(role, {compact = false, note = "", indicator = false, hitChance = false, slots = false, pinned = false} = {}) {
   const tokens = sampleTokens();
   let fields = currentFields();
   let env = null;
@@ -103,6 +104,8 @@ function tooltipsBody(role, {compact = false, note = "", indicator = false, hitC
     const weapon = sampleText("longsword");
     env = {...ENV, hitChanceTo: doc => sampleHitChance(String(doc.id).replace(/^sample-/, ""), game.system.id, weapon)};
   }
+  // Off in a fresh world too
+  if ( slots ) fields = fields.map(f => (f.id === "spellSlots" ? {...f, config: {...f.config, enabled: true}} : f));
   const root = document.createElement("div");
   root.className = "stt-sample-tooltips";
   if ( indicator ) {
@@ -233,6 +236,7 @@ export function sampleWindows() {
     html("player", L("Player"), tips, () => tooltipsBody("player", {note: L("PlayerNote")}), 900),
     html("hitchance-gm", L("HitChanceGm"), tips, () => tooltipsBody("gm", {hitChance: true, note: L("HitChanceNote")}), 900),
     html("hitchance-player", L("HitChancePlayer"), tips, () => tooltipsBody("player", {hitChance: true, note: L("HitChancePlayerNote")}), 900),
+    ...(game.system.id === "dnd5e" ? [html("slots", L("Slots"), tips, () => tooltipsBody("gm", {slots: true, note: L("SlotsNote")}), 900)] : []),
     html("all", L("All"), tips, () => tooltipsBody("gm", {compact: true, indicator: true}), 900),
     html("pinned", L("Pinned"), tips, () => tooltipsBody("gm", {pinned: true, note: L("PinnedNote")}), 900),
     html("tips", L("Tips"), tips, () => tipListHtml(MODULE_ID), 560),

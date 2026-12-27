@@ -81,6 +81,7 @@ test("every key used by scripts, templates and presets exists", async () => {
   // Pathfinder 1e: senses, fly maneuverability and the parts of a defense line
   for ( const key of ["lowLight", "blindsense", "trueSeeing", "lifesense", "scent"] ) used.add(`STT.Sense.${key}`);
   for ( const key of ["clumsy", "poor", "average", "good", "perfect"] ) used.add(`STT.Move.maneuver.${key}`);
+  used.add("STT.Slots.pact");
   for ( const key of ["touch", "flatFooted"] ) used.add(`STT.Defense.${key}`).add(`STT.Defense.short.${key}`);
   for ( const key of ["short", "long"] ) used.add(`STT.Choice.${key}`);
   for ( const key of GROUPS ) used.add(`STT.Group.${key}`);

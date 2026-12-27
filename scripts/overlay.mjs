@@ -772,12 +772,12 @@ export function onRenderTracker(app, html) {
     const root = html instanceof HTMLElement ? html : (html?.[0] instanceof HTMLElement ? html[0] : app?.element);
     if ( !(root instanceof HTMLElement) ) return;
     trackerRoots.set(root, app);
+    // The entry under the pointer is gone after a redraw (the fight ended, the combatant left)
+    if ( tracker.row && !tracker.row.isConnected ) hideTracker();
     if ( root.dataset.sttTracker ) return;
     root.dataset.sttTracker = "1";
     root.addEventListener("pointerover", event => onTrackerOver(event, root), {passive: true});
     root.addEventListener("pointerout", event => onTrackerOut(event), {passive: true});
-    // The entry under the pointer is gone after a redraw
-    if ( tracker.row && !tracker.row.isConnected ) hideTracker();
   } catch(err) {
     console.warn(`${MODULE_ID} | The combat tracker could not get tooltips`, err);
   }

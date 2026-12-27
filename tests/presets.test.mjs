@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {customReader, dnd5eSenses, dnd5eSpeeds, dnd5eSpellDc, getPath, pf2eSpeeds, presetFor, PRESETS, swadePaces,
+import {customReader, dnd5eSenses, dnd5eSpeeds, dnd5eSpellDc, dnd5eSpellSlots, getPath, pf2eSpeeds, presetFor, PRESETS, swadePaces,
   swadeToughness} from "../scripts/presets.mjs";
 
 const env = {effectsOf: actor => actor?.fx ?? [], barOf: (token, bar) => token?.[bar] ?? null};
@@ -106,7 +106,7 @@ test("PF2e loot actors and the party count as things without a tooltip, creature
 });
 
 test("values often needed in play are fields that start switched off", () => {
-  const off = {dnd5e: ["passiveInsight", "passiveInvestigation", "spellDc", "inspiration", "senses"],
+  const off = {dnd5e: ["passiveInsight", "passiveInvestigation", "spellDc", "spellSlots", "inspiration", "senses"],
     pf2e: ["heroPoints", "focusPoints", "classDc"], swade: ["runDie", "powerPoints", "rank"],
     crucible: ["actionPoints", "focus", "heroism"]};
   for ( const [preset, ids] of Object.entries(off) ) {
@@ -115,7 +115,7 @@ test("values often needed in play are fields that start switched off", () => {
       assert.ok(f, `${preset}.${id}`);
       assert.equal(f.defaults.enabled, false, `${preset}.${id}`);
       assert.ok(["gm", "owner", "everyone"].includes(f.defaults.audience));
-      if ( id !== "senses" ) assert.ok(f.path, `${preset}.${id} names its path, so the shortlist leaves it out`);
+      if ( !["senses", "spellSlots"].includes(id) ) assert.ok(f.path, `${preset}.${id} names its path, so the shortlist leaves it out`);
     }
   }
   // Counters are no health: no description, numbers instead of a bar
@@ -141,6 +141,19 @@ test("dnd5e: passive Insight and Investigation, spell DC only for casters, inspi
   // dnd5e 5.3 and newer keep the ranges in senses.ranges
   assert.deepEqual(dnd5eSenses({actor: {system: {attributes: {senses: {ranges: {blindsight: 30}, units: "m"}}}}}),
     [{type: "blindsight", value: 30, units: "m"}]);
+});
+
+test("dnd5e: spell slots of every level the actor has, spent ones too, pact magic last", () => {
+  const slot = (level, value, max, type = "spell") => ({value, max, level, type, label: `Level ${level}`});
+  const spells = {pact: slot(2, 1, 2, "pact"), spell1: slot(1, 3, 4), spell2: slot(2, 0, 3), spell3: slot(3, 0, 0)};
+  assert.deepEqual(dnd5eSpellSlots({actor: {system: {spells}}}), [{level: 1, value: 3, max: 4, type: "spell"},
+    {level: 2, value: 0, max: 3, type: "spell"}, {level: 2, value: 1, max: 2, type: "pact"}]);
+  // A fighter has every entry with a maximum of zero, a vehicle none at all
+  assert.equal(dnd5eSpellSlots({actor: {system: {spells: {spell1: slot(1, 0, 0), pact: {value: 0, type: "pact"}}}}}), null);
+  assert.equal(dnd5eSpellSlots({actor: {system: {}}}), null);
+  // Entries without a level and a kind (older dnd5e) read them from the key, kinds of other modules keep their name
+  assert.deepEqual(dnd5eSpellSlots({actor: {system: {spells: {spell4: {value: 2, max: 3}, psi1: {...slot(1, 1, 1, "psi"), label: "Psionics"}}}}}),
+    [{level: 4, value: 2, max: 3, type: "spell"}, {level: 1, value: 1, max: 1, type: "psi", label: "Psionics"}]);
 });
 
 test("pf2e, swade, crucible: pools only with a maximum, class DC, running die, rank", () => {
