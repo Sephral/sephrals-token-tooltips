@@ -137,6 +137,17 @@ The formats:
 * *List*: a list of words. Damage types, conditions, sizes, creature types and languages of the common values show their names, not the keys the system stores.
 * *Resource*: an object with `value` and `max`, shown as bar or numbers and with health words. *Count*: like a resource, but a higher value is worse.
 * *Die*: a die size such as d8, or d8+1 for a Savage Worlds trait.
+* *Several values*: a text with any number of values, see below.
+
+**Several values in one field:** some values belong together, for example a front and a rear defense as `16 (12)`. Choose the format *Several values* and type the text as the tooltip should show it, with each data path in curly brackets:
+
+```
+{system.defense.front} ({system.defense.rear})
+```
+
+Everything outside the brackets shows as you type it. *Pick…* puts a value where the cursor is, so you can pick the first value, type ` (`, pick the second one and type `)`. *Common values* also lists values that already have a field of their own here, and *All values* offers the current value and the maximum of a resource one by one as well. Typing a curly bracket into the data path chooses the format by itself, and a path that is already there becomes the first value when you choose the format. Paths starting with `token.` work inside the brackets too.
+
+Each value reads as in a field of its own: a value of the common values in the format it has there (a modifier with its sign, a condition with its name), a value with a maximum as `20 / 24`, a list with commas. A value the token does not have shows as a dash, and the line below the row names it. A token with none of the values does not show the field. The text can have up to 300 characters, up to 40 characters of the result stay on one line. For everyone else such a field is exact or hidden, there is no health word for it.
 
 Every own field has an icon in front of its label, a tag at first. Click the icon at the start of the row to choose another one before you add the field, or click the icon of an own field in the list to change it later. A sheet opens over the list:
 

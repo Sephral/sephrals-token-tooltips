@@ -3,6 +3,7 @@
  * in the GM's order and with the GM's settings. Pure functions: the caller passes the stored configuration.
  */
 
+import {COMBINED, cleanCombined, combinedReader, isCombined} from "./combined.mjs";
 import {DEFAULT_ICON, cleanColor, cleanIcon} from "./icons.mjs";
 import {CUSTOM_FORMATS, customReader, presetFor} from "./presets.mjs";
 import {choicesFor} from "./shortlists.mjs";
@@ -43,7 +44,8 @@ export function normalizeConfig(raw, defaults=FALLBACK) {
 }
 
 /**
- * A clean custom field, or null when it cannot be used.
+ * A clean custom field, or null when it cannot be used. A path with curly brackets is a text with several values, whatever
+ * its format says.
  * @param {object} raw   {id, label, path, format, icon, color}
  * @returns {{id: string, label: string, path: string, format: string, icon?: string, color?: string}|null}   Without an
  *   icon when it is the usual one or cannot be used, without a color when it has none of its own
@@ -51,9 +53,14 @@ export function normalizeConfig(raw, defaults=FALLBACK) {
 export function sanitizeCustom(raw) {
   const id = String(raw?.id ?? "");
   const label = String(raw?.label ?? "").trim().slice(0, 40);
-  const path = String(raw?.path ?? "").trim();
-  const format = CUSTOM_FORMATS.includes(raw?.format) ? raw.format : "text";
-  if ( !/^custom-[a-z0-9]+$/.test(id) || !label || !/^[A-Za-z0-9_.-]+$/.test(path) ) return null;
+  let path = String(raw?.path ?? "").trim();
+  let format = CUSTOM_FORMATS.includes(raw?.format) ? raw.format : "text";
+  if ( (format === COMBINED) || isCombined(path) ) {
+    format = COMBINED;
+    path = cleanCombined(path);
+  }
+  else if ( !/^[A-Za-z0-9_.-]+$/.test(path) ) path = null;
+  if ( !/^custom-[a-z0-9]+$/.test(id) || !label || !path ) return null;
   const icon = cleanIcon(raw?.icon);
   const color = cleanColor(raw?.color);
   return {id, label, path, format, ...((icon && (icon !== DEFAULT_ICON)) ? {icon} : {}), ...(color ? {color} : {})};
@@ -80,9 +87,10 @@ export function newCustomId(taken, random=Math.random) {
  * @returns {object}
  */
 export function customDefinition(custom, presetId="generic") {
+  const read = custom.format === COMBINED ? combinedReader(custom.path, presetId)
+    : customReader(custom.path, custom.format, choicesFor(presetId, custom.path));
   return {id: custom.id, type: custom.format, label: custom.label, plainLabel: true, custom: true, path: custom.path,
-    icon: custom.icon ?? DEFAULT_ICON, color: custom.color ?? null, read: customReader(custom.path, custom.format, choicesFor(presetId, custom.path)),
-    defaults: FALLBACK};
+    icon: custom.icon ?? DEFAULT_ICON, color: custom.color ?? null, read, defaults: FALLBACK};
 }
 
 /**

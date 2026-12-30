@@ -972,8 +972,8 @@ export function presetFor(systemId) {
   return PRESETS[systemId] ?? GENERIC;
 }
 
-/** The formats a custom field can have. */
-export const CUSTOM_FORMATS = ["number", "modifier", "text", "resource", "count", "list", "die"];
+/** The formats a custom field can have ("combined": several values in one text, see combined.mjs). */
+export const CUSTOM_FORMATS = ["number", "modifier", "text", "resource", "count", "list", "die", "combined"];
 
 /**
  * Keys turned into names: each key of a list (or a single key) becomes the name the system keeps for it.

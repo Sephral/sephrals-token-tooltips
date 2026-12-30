@@ -100,7 +100,7 @@
       "customPath": "Data path, e.g. system.attributes.hp",
       "customFormat": "Format",
       "add": "Add",
-      "customHint": "Pick a common value or any value of the selected token, or type a path into the actor's data. Start it with token. to read the token instead. Resource and count need an object with value and max.",
+      "customHint": "Pick a common value or any value of the selected token, or type a path into the actor's data. Start it with token. to read the token instead. Resource and count need an object with value and max. The format Several values shows more than one value in a field, e.g. 16 (12).",
       "preview": "Preview",
       "previewHint": "Select a token on the scene to see it here.",
       "asGM": "As GM",
@@ -115,6 +115,14 @@
       "resetConfirm": "Reset every field of this system to its default and remove your own fields? Nothing changes until you save.",
       "save": "Save",
       "saved": "The tooltip fields are saved."
+    },
+    "Combined": {
+      "example": "e.g. {system.defense.front} ({system.defense.rear})",
+      "hint": "Type the text as the tooltip should show it, with each data path in curly brackets: {system.defense.front} ({system.defense.rear}) becomes 16 (12). Pick… puts a value where the cursor is.",
+      "brackets": "Each data path needs curly brackets around it, e.g. {system.defense.front} ({system.defense.rear}).",
+      "none": "{name} has none of these values.",
+      "missing": "Value at {name}: {value}. There is no value for {paths}, the tooltip shows a dash instead.",
+      "invalid": "The field needs a label and a text with at least one data path in curly brackets."
     },
     "Picker": {
       "open": "Pick…",
@@ -219,7 +227,8 @@
       "elevation": "Elevation",
       "hitchance": "Hit chance",
       "slots": "Slots per level",
-      "defenses": "Defense values"
+      "defenses": "Defense values",
+      "combined": "Several values"
     },
     "Slots": {
       "pact": "Pact"
@@ -497,6 +506,7 @@
       "Fields": "Tooltip fields",
       "Picker": "Tooltip fields: common values",
       "PickerAll": "Tooltip fields: all values of the token",
+      "Combined": "Tooltip fields: several values in one field",
       "Icons": "Tooltip fields: icons",
       "Import": "Tooltip fields: import",
       "GmNote": "The GM sees every value exactly.",

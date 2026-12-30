@@ -764,6 +764,11 @@
   margin: 0;
 }
 
+/* The browser's arrow for the suggestions would lie on the lower edge of the box, they open while typing */
+.stt-app .stt-add [name="customPath"]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
 /* The value of the typed path on the preview token */
 .stt-add .stt-path-value {
   font-size: 12px;

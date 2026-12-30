@@ -95,9 +95,10 @@ export function formatOf(value) {
  * @param {string} [options.prefix="system"]
  * @param {number} [options.depth=8]   How deep to follow objects
  * @param {number} [options.limit=2500] At most this many entries
+ * @param {boolean} [options.parts=false] Also offer the two numbers of a resource on their own
  * @returns {Array<{path: string, format: string, value: *}>}
  */
-export function flattenPaths(data, {prefix="system", depth=8, limit=2500}={}) {
+export function flattenPaths(data, {prefix="system", depth=8, limit=2500, parts=false}={}) {
   const out = [];
   const seen = new WeakSet();
   const walk = (object, path, level) => {
@@ -107,7 +108,7 @@ export function flattenPaths(data, {prefix="system", depth=8, limit=2500}={}) {
     for ( const key of Object.keys(object) ) {
       if ( out.length >= limit ) return;
       if ( key.startsWith("_") ) continue;
-      if ( resource && ((key === "value") || (key === "max")) ) continue;
+      if ( resource && !parts && ((key === "value") || (key === "max")) ) continue;
       // A getter of the object itself is a shim for an old place of a value (it warns when read), not data
       if ( Object.getOwnPropertyDescriptor(object, key)?.get ) continue;
       let value;

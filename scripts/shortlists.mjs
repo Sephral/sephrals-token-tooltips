@@ -225,6 +225,26 @@ export function shortlistOf(presetId) {
  * @returns {string|null}
  */
 export function choicesFor(presetId, path) {
+  return entryAt(presetId, path)?.choices ?? null;
+}
+
+/**
+ * The format of the value at a path, when the shortlist knows it.
+ * @param {string} presetId
+ * @param {string} path
+ * @returns {string|null}
+ */
+export function formatFor(presetId, path) {
+  return entryAt(presetId, path)?.format ?? null;
+}
+
+/**
+ * The entry of a shortlist for a path.
+ * @param {string} presetId
+ * @param {string} path
+ * @returns {object|undefined}
+ */
+function entryAt(presetId, path) {
   const clean = String(path ?? "").trim().replace(/^actor\./, "");
-  return (SHORTLISTS[presetId] ?? []).find(e => e.path === clean)?.choices ?? null;
+  return (SHORTLISTS[presetId] ?? []).find(e => e.path === clean);
 }

@@ -3,10 +3,12 @@
  * fields from a data path. A live preview shows a selected token as the GM, its owner (or an observer) and another
  * player see it. The data path of an own field comes from a picker (the common values of the system or every value of
  * the preview token), from the browser's suggestions or typed by hand, with the value of the preview token below it. The
+ * format "Several values" takes a text with data paths in curly brackets, the picker puts its values where the cursor is. The
  * icon of an own field comes from a sheet of icons, for a new field and for those in the list, with a color and with
  * pictures the GM uploads or takes from the server.
  */
 
+import {COMBINED, cleanCombined, insertValue, isCombined, singleValue, splitCombined} from "./combined.mjs";
 import {MODULE_ID, TEMPLATES, addSettingsGear, esc, fieldLabel, isShown, setting, t} from "./config.mjs";
 import {tooltipData, tooltipMarkup} from "./content.mjs";
 import {DEFENSE_DISPLAYS, DISPLAYS, customDefinition, fieldsFor, moveField, newCustomId, sanitizeCustom, toStored} from "./fields.mjs";
@@ -181,6 +183,9 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#suggestionsFor = null;
     this.#setIcons(null);
     this.#setPicker(this.#picker.open);
+    this.#updateFormat();
+    // The box is a new one, the next value of the picker goes behind the text
+    if ( this.#draft.format === COMBINED ) this.#setPath(this.#draft.path);
     this.updatePreview();
     renderTip(this.element.querySelector(".window-content"), MODULE_ID, {app: this});
   }
@@ -284,9 +289,53 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     if ( target.name === "customLabel" ) this.#draft.label = target.value;
-    else if ( target.name === "customPath" ) this.#draft.path = target.value;
-    else if ( target.name === "customFormat" ) this.#draft.format = target.value;
-    if ( ["customPath", "customFormat"].includes(target.name) ) this.#updatePathValue();
+    else if ( target.name === "customPath" ) {
+      this.#draft.path = target.value;
+      if ( isCombined(target.value) ) this.#draft.format = COMBINED;
+    }
+    else if ( target.name === "customFormat" ) this.#changeFormat(target.value);
+    if ( !["customPath", "customFormat"].includes(target.name) ) return;
+    this.#updateFormat();
+    this.#updatePathValue();
+  }
+
+  /**
+   * Another format for the new field. A data path that is already there becomes the first of several values, and the only
+   * value of a text a plain path again.
+   * @param {string} format
+   */
+  #changeFormat(format) {
+    const path = format === COMBINED ? cleanCombined(`{${this.#draft.path}}`) : singleValue(this.#draft.path);
+    this.#draft.format = format;
+    if ( path ) this.#setPath(path);
+  }
+
+  /**
+   * Write the path box, with the cursor behind the new text.
+   * @param {string} path
+   * @param {number} [cursor]
+   */
+  #setPath(path, cursor=path.length) {
+    this.#draft.path = path;
+    const input = this.element.querySelector(".stt-add [name=customPath]");
+    input.value = path;
+    input.setSelectionRange(cursor, cursor);
+  }
+
+  /** The format box and the hints of the add row: a text with several values has no other format. */
+  #updateFormat() {
+    const box = this.element?.querySelector(".stt-add");
+    if ( !box ) return;
+    const combined = this.#draft.format === COMBINED;
+    const select = box.querySelector("[name=customFormat]");
+    select.value = this.#draft.format;
+    select.disabled = combined && isCombined(this.#draft.path) && !singleValue(this.#draft.path);
+    const input = box.querySelector("[name=customPath]");
+    input.placeholder = t(combined ? "STT.Combined.example" : "STT.Fields.customPath");
+    // A suggestion of the browser would replace the whole text
+    if ( combined ) input.removeAttribute("list");
+    else input.setAttribute("list", "stt-fields-paths");
+    for ( const hint of box.querySelectorAll("[data-hint-for]") ) hint.hidden = (hint.dataset.hintFor === COMBINED) !== combined;
   }
 
   /**
@@ -327,9 +376,10 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #valueOn(path, format, token) {
     const actor = token?.actor;
-    const clean = normalizePath(path);
+    const clean = format === COMBINED ? path : normalizePath(path);
     if ( !actor || !clean ) return null;
-    const raw = clean.startsWith("token.") ? getPath(token.document, clean.slice(6)) : getPath(actor, clean);
+    const raw = format === COMBINED ? null
+      : (clean.startsWith("token.") ? getPath(token.document, clean.slice(6)) : getPath(actor, clean));
     if ( raw === undefined ) return null;
     let content = null;
     try {
@@ -346,16 +396,26 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   #updatePathValue() {
     const line = this.element?.querySelector(".stt-path-value");
     if ( !line ) return;
-    const path = normalizePath(this.#draft.path);
+    const combined = this.#draft.format === COMBINED;
+    const path = combined ? this.#draft.path.trim() : normalizePath(this.#draft.path);
     line.hidden = !path;
     line.classList.remove("missing");
     if ( !path ) return;
+    if ( combined && !cleanCombined(path) ) {
+      line.textContent = t("STT.Combined.brackets");
+      line.classList.add("missing");
+      return;
+    }
     const token = this.#token();
     if ( !token?.actor ) {
       line.textContent = t("STT.Picker.noPreviewToken");
       return;
     }
     const name = token.document.name;
+    if ( combined ) {
+      this.#updateCombinedValue(line, cleanCombined(path), token);
+      return;
+    }
     const found = this.#valueOn(path, this.#draft.format, token);
     if ( !found ) {
       line.textContent = t("STT.Picker.notFound", {name});
@@ -367,6 +427,23 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
       line.classList.add("missing");
     }
     else line.textContent = t("STT.Picker.valueAt", {name, value: found.text});
+  }
+
+  /**
+   * The line under a text with several values: how the tooltip shows it, and which of the values the token does not have.
+   * @param {HTMLElement} line
+   * @param {string} text
+   * @param {Token} token
+   */
+  #updateCombinedValue(line, text, token) {
+    const name = token.document.name;
+    const paths = splitCombined(text).filter(part => typeof part === "object").map(part => part.path);
+    const missing = [...new Set(paths)].filter(path => !this.#valueOn(`{${path}}`, COMBINED, token)?.text);
+    const shown = this.#valueOn(text, COMBINED, token)?.text;
+    line.classList.toggle("missing", !!missing.length);
+    if ( !shown ) line.textContent = t("STT.Combined.none", {name});
+    else if ( missing.length ) line.textContent = t("STT.Combined.missing", {name, value: shown, paths: missing.join(", ")});
+    else line.textContent = t("STT.Picker.valueAt", {name, value: shown});
   }
 
   /**
@@ -443,8 +520,11 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     const token = this.#token();
     const preset = presetFor(game.system.id);
     const i18n = {has: k => game.i18n.has(k), t};
+    // Several values: one with a field of its own can be among them, and the current value of a resource without its maximum
+    const parts = this.#draft.format === COMBINED;
+    const fields = parts ? [] : this.#fields;
     if ( this.#picker.tab === "common" ) {
-      return shortlistFor(preset.id, this.#fields).map(entry => {
+      return shortlistFor(preset.id, fields).map(entry => {
         const found = token?.actor ? this.#valueOn(entry.path, entry.format, token) : null;
         return {path: entry.path, format: entry.format, label: entryLabel(entry, i18n), group: entry.group,
           text: found?.text ?? (found ? previewValue(found.raw) : ""), missing: !!token?.actor && !found};
@@ -452,8 +532,8 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if ( !token?.actor ) return null;
     const known = new Map(shortlistOf(preset.id).map(entry => [entry.path, entry]));
-    const taken = takenPaths(this.#fields);
-    return flattenPaths(token.actor.system).map(entry => {
+    const taken = takenPaths(fields);
+    return flattenPaths(token.actor.system, {parts}).map(entry => {
       const short = known.get(entry.path);
       return {path: entry.path, format: short?.format ?? entry.format, group: topGroup(entry.path),
         label: short ? entryLabel(short, i18n) : suggestLabel(entry.path), text: previewValue(entry.value),
@@ -510,11 +590,16 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Take a value of the picker: its path, a label to change at will and its format.
+   * Take a value of the picker: its path, a label to change at will and its format. With several values it goes into the
+   * text where the cursor is, and the typing goes on behind it.
    * @param {{path: string, label: string, format: string}} row
    */
   #pick(row) {
     if ( !row ) return;
+    if ( this.#draft.format === COMBINED ) {
+      this.#pickInto(row);
+      return;
+    }
     this.#draft = {...this.#draft, label: String(row.label ?? "").slice(0, 40), path: row.path,
       format: CUSTOM_FORMATS.includes(row.format) ? row.format : "text"};
     const box = this.element.querySelector(".stt-add");
@@ -526,6 +611,26 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     const label = box.querySelector("[name=customLabel]");
     label.focus();
     label.select();
+  }
+
+  /**
+   * Put a value of the picker into the text with several values. The first one also suggests a label.
+   * @param {{path: string, label: string}} row
+   */
+  #pickInto(row) {
+    const box = this.element.querySelector(".stt-add");
+    const input = box.querySelector("[name=customPath]");
+    const {text, cursor} = insertValue(input.value, input.selectionStart, row.path);
+    this.#setPath(text, cursor);
+    if ( !this.#draft.label.trim() ) {
+      this.#draft.label = String(row.label ?? "").slice(0, 40);
+      box.querySelector("[name=customLabel]").value = this.#draft.label;
+    }
+    this.#setPicker(false);
+    this.#updateFormat();
+    this.#updatePathValue();
+    input.focus();
+    input.setSelectionRange(cursor, cursor);
   }
 
   /** @this {FieldConfig} */
@@ -734,21 +839,24 @@ export class FieldConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onAdd() {
     this.#readForm();
     const box = this.element.querySelector(".stt-add");
+    const path = box.querySelector("[name=customPath]").value;
+    const format = box.querySelector("[name=customFormat]").value;
     const custom = sanitizeCustom({
       id: newCustomId(this.#fields.map(f => f.id)),
       label: box.querySelector("[name=customLabel]").value,
-      path: normalizePath(box.querySelector("[name=customPath]").value),
-      format: box.querySelector("[name=customFormat]").value,
+      path: format === COMBINED ? path : normalizePath(path),
+      format,
       icon: this.#draft.icon,
       color: this.#draft.color
     });
     if ( !custom ) {
-      ui.notifications.warn(t("STT.Fields.invalidCustom"));
+      ui.notifications.warn(t(format === COMBINED ? "STT.Combined.invalid" : "STT.Fields.invalidCustom"));
       return;
     }
     const field = customDefinition(custom, presetFor(game.system.id).id);
     this.#fields.push({...field, config: {...field.defaults, forms: {...field.defaults.forms}}});
-    this.#draft = {label: "", path: "", format: custom.format, icon: DEFAULT_ICON, color: null};
+    this.#draft = {label: "", path: "", format: custom.format === COMBINED ? CUSTOM_FORMATS[0] : custom.format,
+      icon: DEFAULT_ICON, color: null};
     this.#setPicker(false);
     if ( !this.isSample ) {
       countFeature(MODULE_ID, "customField");

@@ -34,7 +34,7 @@
           {{{iconHtml}}}
           {{/if}}
           <span>{{label}}
-            <small>{{type}}{{#if types}} · {{types}}{{/if}}{{#if custom}} · <code data-tooltip="{{path}}">{{path}}</code>{{/if}}{{#if external}} · {{localize "STT.Fields.external"}}{{/if}}</small>
+            <small>{{type}}{{#if types}} · {{types}}{{/if}}{{#if custom}} · <code data-tooltip-text="{{path}}">{{path}}</code>{{/if}}{{#if external}} · {{localize "STT.Fields.external"}}{{/if}}</small>
           </span>
         </span>
         <select name="{{id}}.audience" aria-label="{{localize "STT.Fields.colAudience"}}: {{label}}">
@@ -83,14 +83,15 @@
         data-tooltip="{{localize "STT.Icons.change"}}" aria-label="{{localize "STT.Icons.change"}}">{{{draftIconHtml}}}</button>
       <input type="text" name="customLabel" maxlength="40" value="{{draft.label}}" placeholder="{{localize "STT.Fields.customLabel"}}"
         aria-label="{{localize "STT.Fields.customLabel"}}">
-      <input type="text" name="customPath" value="{{draft.path}}" list="stt-fields-paths" autocomplete="off"
+      <input type="text" name="customPath" maxlength="300" value="{{draft.path}}" list="stt-fields-paths" autocomplete="off"
         placeholder="{{localize "STT.Fields.customPath"}}" aria-label="{{localize "STT.Fields.customPath"}}" spellcheck="false">
       <button type="button" class="stt-pick-open" data-action="togglePicker" aria-expanded="false" aria-controls="stt-picker"
         data-tooltip="{{localize "STT.Picker.openHint"}}"><i class="fa-solid fa-list-ul" inert></i> {{localize "STT.Picker.open"}}</button>
       <select name="customFormat" aria-label="{{localize "STT.Fields.customFormat"}}">{{selectOptions formats selected=draft.format}}</select>
       <button type="button" data-action="addField"><i class="fa-solid fa-plus" inert></i> {{localize "STT.Fields.add"}}</button>
       <p class="stt-path-value" aria-live="polite" hidden></p>
-      <p class="stt-hint">{{localize "STT.Fields.customHint"}}</p>
+      <p class="stt-hint" data-hint-for="path">{{localize "STT.Fields.customHint"}}</p>
+      <p class="stt-hint" data-hint-for="combined" hidden>{{localize "STT.Combined.hint"}}</p>
       <datalist id="stt-fields-paths"></datalist>
       <div class="stt-picker" id="stt-picker" hidden>
         <div class="stt-picker-head">

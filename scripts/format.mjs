@@ -248,6 +248,26 @@ export function formatList(value) {
   return words.length ? {kind: "text", text: words.join(", ")} : null;
 }
 
+/** Up to this many characters a text with several values stays on one line. */
+const ONE_LINE = 40;
+
+/**
+ * Several values in one text, "16 (12)": each reads like in a field of its own, one the token does not have is a dash.
+ * @param {Array<string|{type: string, value: *}>} parts   Plain text and values
+ * @param {Function} t   Localize function
+ * @returns {object|null}   null when the token has none of the values
+ */
+export function formatCombined(parts, t) {
+  let any = false;
+  const text = (Array.isArray(parts) ? parts : []).map(part => {
+    if ( typeof part === "string" ) return part;
+    const value = formatValue({type: part.type, config: {display: "number"}}, part.value, "exact", t)?.text;
+    if ( value ) any = true;
+    return value || "-";
+  }).join("");
+  return any ? {kind: "text", text, nowrap: text.length <= ONE_LINE} : null;
+}
+
 /**
  * Format one value by the type of its field.
  * @param {object} field     The field definition with its configuration
@@ -282,6 +302,7 @@ export function formatValue(field, value, form, t) {
       return text === null ? null : {kind: "text", text};
     }
     case "list": return formatList(value);
+    case "combined": return formatCombined(value, t);
     case "distance": return formatDistance(value);
     case "elevation": return formatElevation(value);
     case "hitchance": return formatHitChance(value, form, t);

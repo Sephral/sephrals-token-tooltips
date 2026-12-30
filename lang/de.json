@@ -100,7 +100,7 @@
       "customPath": "Datenpfad, z. B. system.attributes.hp",
       "customFormat": "Format",
       "add": "Hinzufügen",
-      "customHint": "Wähle einen üblichen Wert oder einen beliebigen Wert des ausgewählten Tokens, oder tippe einen Pfad in die Daten des Akteurs. Beginnt er mit token., liest er stattdessen den Token. Ressource und Zähler brauchen ein Objekt mit value und max.",
+      "customHint": "Wähle einen üblichen Wert oder einen beliebigen Wert des ausgewählten Tokens, oder tippe einen Pfad in die Daten des Akteurs. Beginnt er mit token., liest er stattdessen den Token. Ressource und Zähler brauchen ein Objekt mit value und max. Das Format Mehrere Werte zeigt mehr als einen Wert in einem Feld, z. B. 16 (12).",
       "preview": "Vorschau",
       "previewHint": "Wähle einen Token in der Szene aus, um ihn hier zu sehen.",
       "asGM": "Als SL",
@@ -115,6 +115,14 @@
       "resetConfirm": "Alle Felder dieses Systems auf ihren Standard zurücksetzen und eigene Felder entfernen? Erst Speichern übernimmt es.",
       "save": "Speichern",
       "saved": "Die Felder der Tooltips sind gespeichert."
+    },
+    "Combined": {
+      "example": "z. B. {system.defense.front} ({system.defense.rear})",
+      "hint": "Schreibe den Text, den der Tooltip zeigen soll, mit jedem Datenpfad in geschweiften Klammern: {system.defense.front} ({system.defense.rear}) wird zu 16 (12). Wählen… fügt einen Wert am Cursor ein.",
+      "brackets": "Jeder Datenpfad braucht geschweifte Klammern, z. B. {system.defense.front} ({system.defense.rear}).",
+      "none": "{name} hat keinen dieser Werte.",
+      "missing": "Wert bei {name}: {value}. Für {paths} gibt es keinen Wert, dort zeigt der Tooltip einen Strich.",
+      "invalid": "Das Feld braucht eine Bezeichnung und einen Text mit mindestens einem Datenpfad in geschweiften Klammern."
     },
     "Picker": {
       "open": "Wählen…",
@@ -219,7 +227,8 @@
       "elevation": "Höhe",
       "hitchance": "Trefferchance",
       "slots": "Plätze je Grad",
-      "defenses": "Verteidigungswerte"
+      "defenses": "Verteidigungswerte",
+      "combined": "Mehrere Werte"
     },
     "Slots": {
       "pact": "Pakt"
@@ -497,6 +506,7 @@
       "Fields": "Felder der Tooltips",
       "Picker": "Felder der Tooltips: häufige Werte",
       "PickerAll": "Felder der Tooltips: alle Werte der Figur",
+      "Combined": "Felder der Tooltips: mehrere Werte in einem Feld",
       "Icons": "Felder der Tooltips: Symbole",
       "Import": "Felder der Tooltips: Import",
       "GmNote": "Die SL sieht jeden Wert genau.",

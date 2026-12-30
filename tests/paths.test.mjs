@@ -34,6 +34,8 @@ test("the full list: leaves as paths, resources as one entry, lists not followed
   assert.ok(!Object.keys(byPath).some(p => p.startsWith("system.traits.tags.")), "arrays are not followed");
   assert.equal(byPath["system.details.alignment"].value, null);
   assert.ok(!byPath["system._hidden"] && !byPath["system.method"]);
+  const parts = flattenPaths(data, {parts: true}).map(e => e.path);
+  assert.ok(["system.attributes.hp", "system.attributes.hp.value", "system.attributes.hp.max"].every(p => parts.includes(p)), "for several values the parts of a resource too");
 });
 
 test("the full list leaves out documents, maps and loops, and stops at its depth and limit", () => {

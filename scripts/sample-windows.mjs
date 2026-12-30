@@ -193,7 +193,7 @@ class SampleFieldConfig extends FieldConfig {
   }
 }
 
-async function openFieldWindow(key, {picker = null, icons = false} = {}) {
+async function openFieldWindow(key, {picker = null, icons = false, combined = false} = {}) {
   await closeSample(sampleId(MODULE_ID, key));
   const app = new SampleFieldConfig(sampleTokens().get("troll"), key);
   await app.render({force: true});
@@ -202,6 +202,11 @@ async function openFieldWindow(key, {picker = null, icons = false} = {}) {
     if ( picker === "all" ) app.element.querySelector("[data-action=pickerTab][data-tab=all]")?.click();
   }
   if ( icons ) app.element.querySelector(".stt-add > [data-action=openIcons]")?.click();
+  if ( combined ) {
+    const input = app.element.querySelector(".stt-add [name=customPath]");
+    input.value = "{token.name} ({token.elevation})";
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+  }
   return app;
 }
 
@@ -245,6 +250,7 @@ export function sampleWindows() {
     {id: "fields-picker", label: L("Picker"), group: fields, open: () => openFieldWindow("fields-picker", {picker: "common"})},
     {id: "fields-picker-all", label: L("PickerAll"), group: fields,
       open: () => openFieldWindow("fields-picker-all", {picker: "all"})},
+    {id: "fields-combined", label: L("Combined"), group: fields, open: () => openFieldWindow("fields-combined", {combined: true})},
     {id: "fields-icons", label: L("Icons"), group: fields, open: () => openFieldWindow("fields-icons", {icons: true})},
     {id: "import", label: L("Import"), group: fields, open: () => {
       const {content, plans} = importQuestion();
